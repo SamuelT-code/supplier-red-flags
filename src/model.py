@@ -2,11 +2,14 @@
 
     python src/model.py choose    # cross-validation on the training companies only
     python src/model.py test      # scores the choice on the test companies
+    python src/model.py save      # keeps the two models for the app
 """
+import hashlib
 import json
 import sys
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -29,6 +32,7 @@ GRIDS = {
 }
 MIN_GAIN = 0.01
 CHOICE, RESULTS = Path("reports/choice.json"), Path("reports/test_results.json")
+MODELS = Path(__file__).parents[1] / "models"
 
 
 def split(d):
@@ -106,8 +110,28 @@ def evaluate(d, choice, outcome, reps=500):
             "calibration": calibration(y, scores[choice["main"]]).to_dict("records")}
 
 
+def save(d, choice, folder=MODELS):
+    train, sums = d[split(d)[0]], {}
+    for outcome in GRIDS:
+        file = folder / f"{outcome}.joblib"
+        joblib.dump(fit_boosting(features(train), train[outcome], choice[outcome]["settings"]), file, compress=3)
+        sums[outcome] = hashlib.sha256(file.read_bytes()).hexdigest()
+    (folder / "sha256.json").write_text(json.dumps(sums, indent=1) + "\n")
+
+
+def load(outcome, folder=MODELS):
+    file = folder / f"{outcome}.joblib"
+    # a joblib file runs code when it is opened, so it has to be the one that was saved
+    if hashlib.sha256(file.read_bytes()).hexdigest() != json.loads((folder / "sha256.json").read_text())[outcome]:
+        raise SystemExit(f"{file} is not the saved model.")
+    return joblib.load(file)
+
+
 if __name__ == "__main__":
     companies = study(pd.read_parquet("data/companies.parquet"))
+    if sys.argv[1] == "save":
+        save(companies, json.loads(CHOICE.read_text()))
+        sys.exit()
     if sys.argv[1] == "choose":
         path, result = CHOICE, {o: choose(companies, o) for o in GRIDS}
     else:

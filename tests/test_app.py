@@ -1,0 +1,54 @@
+import pytest
+from streamlit.testing.v1 import AppTest
+
+
+def open_page(name=None):
+    at = AppTest.from_file("../app.py", default_timeout=60).run()
+    return at.switch_page(f"app_pages/{name}.py").run() if name else at
+
+
+def text(at):
+    return " ".join(e.value for kind in ("title", "subheader", "markdown", "caption") for e in getattr(at, kind))
+
+
+@pytest.mark.parametrize("page, title", [(None, "Which red flags are worth checking?"), ("profile", "How risky is this profile?"),
+                                         ("suppliers", "What happened to government suppliers?")])
+def test_every_page_opens(page, title):
+    at = open_page(page)
+    assert not at.exception
+    assert at.title[0].value == title
+
+
+def test_the_headline_follows_the_choice():
+    at = open_page()
+    assert "overdue accounts" in at.subheader[0].value
+    at.segmented_control(key="outcome").set_value("forced").run()
+    assert "secured debt" in at.subheader[0].value
+    at.segmented_control(key="group").set_value("suppliers").run()
+    assert not at.exception and "No flag stands out" in at.subheader[0].value
+
+
+def test_a_worse_profile_gets_a_higher_chance():
+    at = open_page("profile")
+    before = at.metric[0].value
+    at.selectbox[0].set_value(700).run()
+    assert not at.exception
+    assert float(at.metric[0].value.split()[0]) > float(before.split()[0])
+
+
+def test_the_list_can_be_narrowed_to_forced_closings():
+    at = open_page("suppliers")
+    everything_closed = set(at.dataframe[0].value.uen)
+    at.selectbox(key="status").set_value("forced").run()
+    forced = at.dataframe[0].value
+    assert not at.exception and set(forced.uen) < everything_closed
+    assert not forced.status.isin(["Struck Off", "Amalgamated", "Live Company"]).any()
+
+
+def test_search_finds_a_supplier_and_says_when_there_is_none():
+    at = open_page("suppliers")
+    at.selectbox(key="status").set_value("all").run()
+    at.text_input(key="name").set_value("aecom").run()
+    assert not at.exception and at.dataframe[0].value.name.str.contains("AECOM").all()
+    at.text_input(key="name").set_value("zzzz no such company").run()
+    assert "No supplier matches" in at.info[0].value

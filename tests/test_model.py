@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from model import GRIDS, choose, evaluate, features, fit_boosting, predict, simplest_good_enough, split
+from model import GRIDS, choose, evaluate, features, fit_boosting, load, predict, save, simplest_good_enough, split
 
 
 def companies(n=2000, seed=0):
@@ -76,3 +76,15 @@ def test_evaluation_only_uses_test_companies():
     assert set(r["models"]) == {"count", "logistic", "boosting", "published columns", "one download"}
     m = r["models"]["boosting"]
     assert m["auc_interval"][0] < m["auc"] < m["auc_interval"][1] and m["auc"] > 0.7
+
+
+def test_a_saved_model_is_only_loaded_if_nothing_changed(tmp_path):
+    d = companies()
+    choice = {o: {"settings": {**GRIDS[o][0], "max_iter": 5}} for o in GRIDS}
+    save(d, choice, tmp_path)
+    X = features(d[split(d)[1]])
+    again = fit_boosting(features(d[split(d)[0]]), d.closed[split(d)[0]], choice["closed"]["settings"])
+    assert (predict(load("closed", tmp_path), X) == predict(again, X)).all()
+    (tmp_path / "forced.joblib").write_bytes(b"something else")
+    with pytest.raises(SystemExit):
+        load("forced", tmp_path)
