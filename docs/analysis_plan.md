@@ -1,6 +1,8 @@
 # Analysis plan
 
-Written and committed before the 2026 status of any company outside letter A was looked at. Letter A was used to try out the idea and to choose the thresholds below, so it is left out of every result.
+Written and committed before any red flag was compared with an outcome, except for companies whose name starts with A. Those were used to try out the idea and to choose the thresholds below, so they are left out of every rate and score.
+
+One other thing was known: of the 331 linked suppliers whose name starts with a digit, Q, U, V, X, Y or Z, 11 were no longer live.
 
 ## Question
 
