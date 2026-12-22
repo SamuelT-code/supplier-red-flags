@@ -46,7 +46,9 @@ def study(d):
 
 def table(d):
     f = flag_table(d)
-    industry = pd.get_dummies(d.division.map({x: section(x) for x in d.division.unique()}), drop_first=True)
+    industry = d.division.map({x: section(x) for x in d.division.unique()})
+    # three industries have only 20 companies between them, too few to estimate, so they join the largest one
+    industry = pd.get_dummies(industry.where(industry.map(industry.value_counts()) >= 100, industry.mode()[0]), drop_first=True)
     age = pd.get_dummies(np.digitize(d.age, AGE_BANDS), drop_first=True)
     out = []
     for flag in FLAGS:

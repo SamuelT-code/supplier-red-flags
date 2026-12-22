@@ -49,6 +49,8 @@ def test_table_has_observed_and_adjusted_shares_for_both_outcomes():
         general_trading=rng.random(n) < 0.3, former_names=rng.choice([0, 1], n), division=rng.choice(["46", "62"], n), address_id=range(n))
     d["closed"] = rng.random(n) < np.where(d.days_overdue > 30, 0.6, 0.2)
     d["forced"] = d.closed & (rng.random(n) < 0.3)
+    # a handful of companies in an industry of their own must not break the regression
+    d.loc[:2, ["division", "closed", "forced"]] = ["97", False, False]
     t = table(d).set_index("flag")
     assert list(t.index) == list(FLAGS)
     assert t.companies["overdue"] == (d.days_overdue > 30).sum()
