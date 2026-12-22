@@ -40,6 +40,13 @@ def test_a_renamed_company_keeps_only_its_newest_row(build):
     assert con.execute("SELECT name, former_names FROM reg20").fetchall() == [("AVANOS PTE. LTD.", ["HALYARD PTE. LTD."])]
 
 
+@pytest.mark.parametrize("files", [("b", "c"), ("c", "b")])
+def test_a_tie_between_two_rows_does_not_depend_on_the_order_of_the_files(build, files):
+    rows = [{"uen": "1", "file": files[0], "entity_name": "SECOND PTE. LTD."}, {"uen": "1", "file": files[1], "entity_name": "FIRST PTE. LTD."}]
+    con = build(rows, [{"uen": "1", "entity_name": "X"}], upto=1)
+    assert con.execute("SELECT name FROM reg20").fetchall() == [("FIRST PTE. LTD.",)]
+
+
 def test_every_former_name_is_kept(build):
     names = {"former_entity_name1": "FIRST PTE LTD", "former_entity_name2": "SECOND PTE LTD", "former_entity_name15": "LAST PTE LTD"}
     con = build([{"uen": "1", "entity_name": "X"} | names], [{"uen": "1", "entity_name": "X"} | names], upto=1)

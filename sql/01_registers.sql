@@ -38,7 +38,7 @@ SELECT
   ], lambda x: x IS NOT NULL) AS former_names
 FROM read_csv('data/raw/2020-02/*.csv', header = true, all_varchar = true, union_by_name = true, nullstr = 'na')
 -- a renamed company can leave an old row behind in the file of its old letter
-QUALIFY row_number() OVER (PARTITION BY uen ORDER BY len(former_names) DESC, accounts_due DESC NULLS LAST) = 1;
+QUALIFY row_number() OVER (PARTITION BY uen ORDER BY len(former_names) DESC, accounts_due DESC NULLS LAST, name) = 1;
 
 CREATE OR REPLACE TABLE reg26 AS
 SELECT
@@ -57,7 +57,7 @@ SELECT
     former_entity_name11, former_entity_name12, former_entity_name13, former_entity_name14, former_entity_name15
   ], lambda x: x IS NOT NULL) AS former_names
 FROM read_csv('data/raw/2026-12/*.csv', header = true, all_varchar = true, union_by_name = true, nullstr = 'na')
-QUALIFY row_number() OVER (PARTITION BY uen ORDER BY len(former_names) DESC, accounts_due DESC NULLS LAST) = 1;
+QUALIFY row_number() OVER (PARTITION BY uen ORDER BY len(former_names) DESC, accounts_due DESC NULLS LAST, name) = 1;
 
 -- one row per award to a named supplier
 CREATE OR REPLACE TABLE awards AS
@@ -67,7 +67,8 @@ SELECT
   supplier_name,
   -- day/month/year
   TRY_STRPTIME(award_date, '%d/%m/%Y')::DATE AS award_date,
-  TRY_CAST(awarded_amt AS DOUBLE) AS amount
+  -- decimal, because the order of a parallel sum changes the last digits of a float
+  TRY_CAST(awarded_amt AS DECIMAL(18, 2)) AS amount
 FROM read_csv('data/raw/gebiz.csv', header = true, all_varchar = true)
 WHERE supplier_name <> 'Unknown';
 

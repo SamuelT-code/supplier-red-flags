@@ -31,12 +31,9 @@ MIN_GAIN = 0.01
 CHOICE, RESULTS = Path("reports/choice.json"), Path("reports/test_results.json")
 
 
-def split(d, share=0.3, seed=42):
-    """Two masks, training and test. Companies at one address stay together, suppliers are in neither."""
-    addresses = np.sort(d.address_id.unique())
-    held_out = np.random.default_rng(seed).choice(addresses, int(share * len(addresses)), replace=False)
-    in_test = d.address_id.isin(held_out)
-    return ~in_test & ~d.supplier, in_test & ~d.supplier
+def split(d):
+    """Two masks, training and test. Suppliers are in neither."""
+    return ~d.held_out & ~d.supplier, d.held_out & ~d.supplier
 
 
 def features(d, version="full"):

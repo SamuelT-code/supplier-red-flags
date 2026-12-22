@@ -14,6 +14,7 @@ def companies(n=2000, seed=0):
         "division": rng.choice(["46", "62", "70"], n), "general_trading": rng.random(n) < 0.2,
         "company_type": rng.choice(["private", "public"], n), "former_names": rng.integers(0, 2, n),
         "address_id": rng.integers(0, 700, n), "supplier": rng.random(n) < 0.05})
+    d["held_out"] = d.address_id % 10 < 3
     for c in ("officers", "days_overdue", "at_address", "division", "former_names"):
         d[f"{c}_now"] = d[c].sample(frac=1, random_state=seed).to_numpy()
     d["closed"] = rng.random(n) < np.where(d.days_overdue > 30, 0.7, 0.2)
@@ -21,14 +22,12 @@ def companies(n=2000, seed=0):
     return d
 
 
-def test_an_address_is_never_on_both_sides_and_suppliers_are_on_neither():
+def test_suppliers_are_on_neither_side():
     d = companies()
     train, test = split(d)
     assert not (train & test).any() and not (d.supplier & (train | test)).any()
     assert (train | test).sum() == (~d.supplier).sum()
-    assert not set(d.address_id[train]) & set(d.address_id[test])
-    assert test.sum() / (train | test).sum() == pytest.approx(0.3, abs=0.05)
-    assert (split(d)[1] == test).all()
+    assert d.held_out[test].all() and not d.held_out[train].any()
 
 
 def test_versions_use_the_columns_they_claim():

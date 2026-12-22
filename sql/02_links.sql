@@ -38,7 +38,7 @@ SELECT
   max(award_date) AS last_award,
   count(*) AS tenders,
   count(DISTINCT agency) AS agencies,
-  sum(amount) AS awarded,
-  arg_min(amount, (award_date, tender_no)) AS first_amount
+  sum(amount)::DOUBLE AS awarded,
+  arg_min(amount, (award_date, tender_no))::DOUBLE AS first_amount
 FROM won
 GROUP BY uen;

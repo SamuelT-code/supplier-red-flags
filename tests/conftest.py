@@ -31,13 +31,15 @@ def build(tmp_path, monkeypatch):
     """Write tiny raw files, run the real SQL on them and return the database."""
     monkeypatch.chdir(tmp_path)
 
-    def make(then, now, awards=(), upto=3):
+    def make(then, now, awards=(), upto=3, between=()):
         for folder, columns, rows in (("2020-02", SHARED + MONEY, then), ("2026-12", SHARED, now)):
             by_file = {}
             for r in rows:
                 by_file.setdefault(r.get("file", "a"), []).append(COMPANY | r)
             for letter, group in by_file.items():
                 write(tmp_path / f"data/raw/{folder}/acra_{letter}.csv", columns, group)
+        for day, rows in dict(between).items():
+            write(tmp_path / f"data/raw/2021/acra_a_{day}.csv", SHARED + MONEY, [COMPANY | r for r in rows])
         write(tmp_path / "data/raw/gebiz.csv", ["tender_no", "agency", "award_date", "supplier_name", "awarded_amt"],
               [{"agency": "Agency", "award_date": "1/6/2022", "awarded_amt": "100000"} | a for a in awards])
         (tmp_path / "sql").mkdir(exist_ok=True)

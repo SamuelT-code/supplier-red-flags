@@ -65,3 +65,15 @@ def test_marks_suppliers_and_the_companies_used_for_exploring(build):
     con = build(then, now, [{"tender_no": "T1", "supplier_name": "GAMMA PTE LTD"}])
     assert col(con, "explored") == [True, True, False]
     assert col(con, "supplier") == [False, False, True]
+
+
+def test_the_side_of_the_split_belongs_to_the_address(build):
+    then = [{"uen": str(i), "entity_name": f"C{i} PTE. LTD.", "postal_code": f"{i % 200:06d}", "level_no": "1", "unit_no": "1"} for i in range(600)]
+    whole, part = ({u: (a, h) for u, a, h in build(rows, rows).execute("SELECT uen, address_id, held_out FROM companies").fetchall()}
+                   for rows in (then, then[250:]))
+    assert all(part[u][1] == whole[u][1] for u in part)
+    sides = {}
+    for a, h in whole.values():
+        sides.setdefault(a, set()).add(h)
+    assert all(len(s) == 1 for s in sides.values())
+    assert 0.2 < sum(h for _, h in whole.values()) / 600 < 0.4

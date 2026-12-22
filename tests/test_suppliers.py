@@ -4,13 +4,24 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from suppliers import NOW, THEN, chance_after, flag_rates, observed_vs_expected, period_left, winners
+from suppliers import NOW, THEN, chance_after, clock, flag_rates, observed_vs_expected, period_left, winners
 
 
 def test_period_left_runs_from_the_first_award_to_the_second_register():
     assert period_left(pd.Series([THEN, NOW])).tolist() == [1.0, 0.0]
     middle = THEN + (NOW - THEN) / 2
     assert period_left(pd.Series([middle]))[0] == pytest.approx(0.5, abs=1e-3)
+
+
+def test_the_clock_can_follow_the_closings_that_were_seen():
+    # a quarter of the companies closed in the first half and a quarter of the original in the second
+    timing = pd.DataFrame({"day": [THEN + (NOW - THEN) / 2, NOW], "companies": [100, 100], "closed": [25, 50]})
+    days, used = clock(timing, "closed")
+    assert used == pytest.approx([0, np.log(0.75) / np.log(0.5), 1])
+    late = period_left(pd.Series([timing.day[0]]), days, used)
+    assert late[0] == pytest.approx(1 - np.log(0.75) / np.log(0.5), abs=1e-3)
+    # half of all closings came after that date, so a third of the companies still open then went on to close
+    assert chance_after(np.array([0.5]), late)[0] == pytest.approx(1 / 3, abs=1e-3)
 
 
 def test_a_constant_yearly_rate_shortens_the_chance():
@@ -37,7 +48,7 @@ def test_a_foreign_currency_is_not_compared_with_the_award():
 def test_flag_rates_count_both_groups():
     f = pd.DataFrame({"overdue": [True, True, False, False, False]})
     r = flag_rates(f, np.array([True, False, True, False, False])).iloc[0]
-    assert (r["n_with"], r.closed_with, r.n_without, r.closed_without) == (2, 1, 3, 1)
+    assert (r["n_with"], r.hits_with, r.n_without, r.hits_without) == (2, 1, 3, 1)
     assert r.low_with < 0.5 < r.high_with
 
 

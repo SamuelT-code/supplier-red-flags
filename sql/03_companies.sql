@@ -24,6 +24,8 @@ SELECT
   o.name ILIKE 'a%' OR n.name ILIKE 'a%' AS explored,
   s.uen IS NOT NULL AS supplier,
   dense_rank() OVER (ORDER BY coalesce(o.unit, o.uen)) AS address_id,
+  -- 30% of the addresses are kept for testing; it depends on the address alone, not on the other rows
+  md5_number_lower(coalesce(o.unit, o.uen)) % 100 < 30 AS held_out,
   -- February 2020
   date_diff('day', o.registered, getvariable('then_date')) / 365.25 AS age,
   o.capital,

@@ -5,7 +5,7 @@ import duckdb
 
 from run_sql import run
 
-STEPS = ["sql/01_registers.sql", "sql/02_links.sql", "sql/03_companies.sql"]
+STEPS = ["sql/01_registers.sql", "sql/02_links.sql", "sql/03_companies.sql", "sql/04_timing.sql"]
 
 
 def export(con, folder):
@@ -29,5 +29,7 @@ if __name__ == "__main__":
         unknown = con.execute("SELECT DISTINCT status FROM reg26 WHERE entity_type = 'Local Company' EXCEPT SELECT status FROM status_groups").fetchall()
         assert not unknown, f"add these to sql/status_groups.csv: {unknown}"
         export(con, "data")
+        con.execute("COPY timing TO 'reports/timing.csv' (HEADER)")
+        Path("reports/data_quality_tables.md").write_text(run(con, Path("sql/05_checks.sql").read_text()) + "\n")
         for t in ("companies", "suppliers"):
             print(t, con.execute(f"SELECT count(*) FROM 'data/{t}.parquet'").fetchone()[0], "rows")

@@ -80,3 +80,5 @@ GeBIZ gives the supplier's name but no UEN. A name is linked when it equals the 
 ## Added after the first results
 
 The first comparison of suppliers counted every closing. It showed 78 closings where 512 were expected, but half of the 78 were forced, against one in fifty among all companies. So the same comparison was made for forced closings alone. It uses a second model, trained on forced closings in the same training companies. Forced closings are rare and the expected number has to be right, so smaller trees were tried and the choice was made on cross-validated log loss.
+
+The split into training and test companies was redone once. The first version depended on the order of a few duplicate rows, so rebuilding the data gave another test set. Now it depends only on the address of a company. The rules for choosing a model stayed the same.
