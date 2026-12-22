@@ -1,0 +1,82 @@
+-- 1. Rows and companies per source
+SELECT 'Register, February 2020' AS source, count(*) AS rows, count(DISTINCT uen) AS entities, max(registered) AS last_registration FROM reg20
+UNION ALL SELECT 'Register, November 2026', count(*), count(DISTINCT uen), max(registered) FROM reg26
+UNION ALL SELECT 'GeBIZ award lines with a supplier', count(*), count(DISTINCT supplier_name), NULL FROM awards;
+
+-- 2. Rows left behind by companies that changed their name
+SELECT count(*) AS rows_in_the_files, count(DISTINCT uen) AS entities, count(*) - count(DISTINCT uen) AS old_rows_dropped
+FROM read_csv('data/raw/2020-02/*.csv', header = true, all_varchar = true, union_by_name = true, nullstr = 'na');
+
+-- 3. Is the 2020 copy genuine? Letter A next to the official file of January 2021
+WITH official AS (
+  SELECT uen, entity_name, TRY_CAST(registration_incorporation_date AS TIMESTAMP)::DATE AS registered,
+         entity_type_description AS entity_type, TRY_CAST(paid_up_capital1_ordinary AS DOUBLE) AS ordinary
+  FROM read_csv('data/raw/2021/acra_a_2021-01-15.csv', header = true, all_varchar = true, nullstr = 'na')
+)
+SELECT
+  count(*) AS in_both,
+  round(100 * avg((o.registered = r.registered)::INT), 2) AS same_registration_date,
+  round(100 * avg((o.entity_type = r.entity_type)::INT), 2) AS same_type,
+  round(100 * avg((o.entity_name = r.name)::INT), 2) AS same_name,
+  round(100 * avg((o.ordinary = r.capital)::INT) FILTER (r.capital IS NOT NULL AND r.entity_type = 'Local Company'), 2) AS same_capital
+FROM official o JOIN reg20 r USING (uen);
+
+-- 4. Entities of 2020 that are missing from the 2026 register
+SELECT count(*) AS in_2020, count(*) FILTER (uen NOT IN (SELECT uen FROM reg26)) AS missing_in_2026 FROM reg20;
+
+-- 5. Companies in the study
+SELECT
+  count(*) AS live_companies_2020,
+  count(*) FILTER (explored) AS starting_with_a,
+  count(*) FILTER (supplier) AS suppliers,
+  count(*) FILTER (capital IS NULL) AS no_share_capital,
+  count(*) FILTER (NOT in_sgd) AS capital_not_in_sgd
+FROM companies;
+
+-- 6. Supplier names linked to the register
+WITH a AS (SELECT *, name_key(supplier_name) AS key FROM awards)
+SELECT
+  CASE WHEN l.key IS NULL THEN 'not linked' WHEN l.is_current THEN 'current name' ELSE 'former name' END AS link,
+  count(DISTINCT key) AS names,
+  count(*) AS award_lines,
+  round(100.0 * count(*) / sum(count(*)) OVER (), 1) AS pct_of_lines,
+  round(100.0 * sum(amount) / sum(sum(amount)) OVER (), 1) AS pct_of_value
+FROM a LEFT JOIN links l USING (key)
+GROUP BY link ORDER BY names DESC;
+
+-- 7. Links that cannot be right, because the company was registered after the award
+WITH single AS (SELECT * FROM links WHERE candidates = 1),
+any_date AS (
+  -- what chance would give: the same awards against every company in the register
+  SELECT avg((SELECT avg((r.registered > d.first_award)::INT) FROM reg26 r WHERE r.entity_type = 'Local Company')) AS share
+  FROM (SELECT DISTINCT date_trunc('month', first_award)::DATE AS first_award FROM single) d
+)
+SELECT count(*) AS links, count(*) FILTER (registered > first_award) AS impossible, round(100 * any_value(share), 1) AS pct_expected_by_chance
+FROM single, any_date;
+
+-- 8. Values that changed between the two registers
+SELECT
+  round(100 * avg((division <> division_now)::INT), 1) AS pct_other_industry,
+  round(100 * avg((officers <> officers_now)::INT), 1) AS pct_other_officers,
+  round(100 * avg((former_names <> former_names_now)::INT), 1) AS pct_renamed
+FROM companies;
+
+-- 9. Dates that cannot be right
+SELECT
+  count(*) FILTER (accounts_due > DATE '2023-01-01') AS accounts_due_after_2022,
+  count(*) FILTER (registered > getvariable('then_date')) AS registered_later,
+  count(*) FILTER (registered IS NULL) AS no_registration_date
+FROM reg20 WHERE entity_type = 'Local Company' AND status = 'Live Company';
+
+-- 10. How common each red flag is, in percent of live companies
+SELECT
+  round(100 * avg((age < 3)::INT), 1) AS new,
+  round(100 * avg((coalesce(capital <= 1000, false))::INT), 1) AS low_capital,
+  round(100 * avg((days_overdue > 30)::INT), 1) AS overdue,
+  round(100 * avg((officers < 2)::INT), 1) AS one_officer,
+  round(100 * avg((charges > 0)::INT), 1) AS secured_debt,
+  round(100 * avg((auditor = 'none')::INT), 1) AS no_auditor,
+  round(100 * avg((at_address >= 50)::INT), 1) AS shared_address,
+  round(100 * avg(general_trading::INT), 1) AS general_trading,
+  round(100 * avg((former_names > 0)::INT), 1) AS renamed
+FROM companies;

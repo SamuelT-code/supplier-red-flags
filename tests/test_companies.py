@@ -1,0 +1,67 @@
+import pytest
+
+
+def col(con, name, order="uen"):
+    return [r[0] for r in con.execute(f"SELECT {name} FROM companies ORDER BY {order}").fetchall()]
+
+
+def test_only_companies_live_in_2020_that_are_in_both_registers(build):
+    then = [{"uen": "1", "entity_name": "KEPT PTE. LTD."},
+            {"uen": "2", "entity_name": "SHOP", "entity_type_description": "Business", "entity_status_description": "Live"},
+            {"uen": "3", "entity_name": "GONE BEFORE PTE. LTD.", "entity_status_description": "Struck Off"},
+            {"uen": "4", "entity_name": "NOT IN 2026 PTE. LTD."}]
+    con = build(then, then[:3] + [{"uen": "5", "entity_name": "NEW PTE. LTD."}])
+    assert col(con, "uen") == ["1"]
+
+
+@pytest.mark.parametrize("status, outcome", [
+    ("Live Company", "live"), ("Struck Off", "closed"), ("Gazetted To Be Struck Off", "closed"),
+    ("In Liquidation - Compulsory Winding Up (Insolvency)", "forced"), ("Under Judicial Management", "forced")])
+def test_outcome_comes_from_the_2026_status(build, status, outcome):
+    c = {"uen": "1", "entity_name": "X PTE. LTD."}
+    con = build([c], [c | {"entity_status_description": status}])
+    assert con.execute("SELECT outcome, closed, forced FROM companies").fetchone() == (
+        outcome, outcome != "live", outcome == "forced")
+
+
+def test_merged_companies_are_left_out(build):
+    c = {"uen": "1", "entity_name": "X PTE. LTD."}
+    con = build([c], [c | {"entity_status_description": "Amalgamated"}])
+    assert con.execute("SELECT outcome, closed FROM companies").fetchone() == ("left out", None)
+
+
+def test_values_are_measured_on_the_day_of_the_2020_register(build):
+    c = {"uen": "1", "entity_name": "X PTE. LTD.", "registration_incorporation_date": "2018-02-08", "account_due_date": "2020-01-09",
+         "name_of_audit_firm1": "ERNST & YOUNG LLP", "former_entity_name1": "Y", "former_entity_name2": "Z", "primary_ssic_code": "46900"}
+    con = build([c], [c | {"account_due_date": "2026-12-30", "no_of_officers": "1"}])
+    assert con.execute("""SELECT round(age, 2), days_overdue, auditor, former_names, division, general_trading, officers,
+                                 officers_now, days_overdue_now FROM companies""").fetchone() == (
+        2.0, 30, "Big 4", 2, "46", True, 3, 1, -30)
+
+
+@pytest.mark.parametrize("name, group", [("na", "none"), ("KPMG LLP", "Big 4"), ("PRICEWATERHOUSECOOPERS LLP", "Big 4"),
+                                         ("DELOITTE & TOUCHE LLP", "Big 4"), ("RSM CHIO LIM LLP", "other")])
+def test_auditor_group(build, name, group):
+    c = {"uen": "1", "entity_name": "X PTE. LTD.", "name_of_audit_firm1": name}
+    assert col(build([c], [c]), "auditor") == [group]
+
+
+def test_only_live_companies_at_the_same_unit_count_as_sharing_an_address(build):
+    unit = {"postal_code": "048616", "level_no": "10", "unit_no": "01"}
+    then = [{"uen": "1", "entity_name": "A1"} | unit, {"uen": "2", "entity_name": "A2"} | unit,
+            {"uen": "3", "entity_name": "CLOSED", "entity_status_description": "Struck Off"} | unit,
+            {"uen": "4", "entity_name": "UPSTAIRS"} | unit | {"level_no": "11"},
+            {"uen": "5", "entity_name": "HOUSE 1", "postal_code": "048616"}, {"uen": "6", "entity_name": "HOUSE 2", "postal_code": "048616"}]
+    con = build(then, then)
+    assert dict(con.execute("SELECT uen, at_address FROM companies").fetchall()) == {"1": 2, "2": 2, "4": 1, "5": 1, "6": 1}
+    ids = dict(con.execute("SELECT uen, address_id FROM companies").fetchall())
+    assert ids["1"] == ids["2"] and len(set(ids.values())) == 4
+
+
+def test_marks_suppliers_and_the_companies_used_for_exploring(build):
+    then = [{"uen": "1", "entity_name": "ALPHA PTE. LTD."}, {"uen": "2", "entity_name": "BETA PTE. LTD."},
+            {"uen": "3", "entity_name": "GAMMA PTE. LTD."}]
+    now = [then[0], then[1] | {"entity_name": "ACE PTE. LTD."}, then[2]]
+    con = build(then, now, [{"tender_no": "T1", "supplier_name": "GAMMA PTE LTD"}])
+    assert col(con, "explored") == [True, True, False]
+    assert col(con, "supplier") == [False, False, True]
