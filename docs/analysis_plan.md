@@ -23,9 +23,11 @@ Local companies that were live in February 2020 and can be found in the 2026 reg
 
 ## Outcomes
 
-- **Closed**: struck off, about to be struck off, dissolved or in liquidation in 2026.
-- **Forced closing**, the more serious part of it: wound up by the court or by creditors, a simplified winding up, or under a receiver or judicial manager.
+- **Closed**: struck off, about to be struck off, dissolved, in liquidation, or run by a receiver or judicial manager in 2026.
+- **Forced closing**, the more serious part of it: wound up by the court or by creditors, a simplified winding up, or run by a receiver or judicial manager.
 - Companies that merged into another one or became a partnership are left out. They did not fail, and they are not comparable with a live company either.
+
+Every status label is assigned to one of these in [status_groups.csv](../sql/status_groups.csv).
 
 ## Red flags
 

@@ -1,0 +1,23 @@
+status,outcome
+Live Company,live
+Live,live
+Struck Off,closed
+Struck Off (Early Dissolution),closed
+Gazetted To Be Struck Off,closed
+Dissolved - Members Voluntary Winding Up,closed
+In Liquidation - Members voluntary winding up,closed
+Dissolved - Compulsory Winding Up,forced
+Dissolved - Compulsory Winding Up (Insolvency),forced
+Dissolved - Creditors Voluntary Winding Up,forced
+Dissolved - Simplified Winding Up,forced
+In Liquidation - Compulsory Winding Up,forced
+In Liquidation - Compulsory Winding Up (Insolvency),forced
+In Liquidation - Creditors voluntary winding up,forced
+In Liquidation - Simplified Winding Up,forced
+Struck Off (Early Dissolution - simplified winding up),forced
+Live (Receiver or Receiver and Manager appointed),forced
+Under Judicial Management,forced
+Amalgamated,left out
+Dissolved - Pursuant to Section 212(1)(D) Of The Companies Act,left out
+Converted To LLP,left out
+Revoked (Failed To Transfer Registration),left out
