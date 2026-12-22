@@ -11,15 +11,22 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import log_loss
 from sklearn.model_selection import GroupKFold
 
 from flags import flag_table, study
-from metrics import auc, calibration, capture, intervals
+from metrics import calibration, intervals, measures
 
 NUMBERS = ["age", "capital", "charges", "officers", "days_overdue", "at_address", "former_names"]
 KINDS = ["auditor", "division", "company_type", "in_sgd"]
 NO_LONGER_PUBLISHED = ["capital", "charges", "auditor", "in_sgd"]
-SETTINGS = [{"max_leaf_nodes": leaves, "learning_rate": rate} for leaves in (15, 63) for rate in (0.05, 0.1)]
+GRIDS = {
+    "closed": [{"max_leaf_nodes": leaves, "learning_rate": rate, "max_iter": 200, "min_samples_leaf": 50}
+               for leaves in (15, 63) for rate in (0.05, 0.1)],
+    # rare, and the expected number has to be right, so smaller trees and the choice is made on log loss
+    "forced": [{"max_leaf_nodes": leaves, "learning_rate": 0.05, "max_iter": trees, "min_samples_leaf": 200}
+               for leaves in (7, 15) for trees in (100, 200)],
+}
 MIN_GAIN = 0.01
 CHOICE, RESULTS = Path("reports/choice.json"), Path("reports/test_results.json")
 
@@ -41,7 +48,7 @@ def features(d, version="full"):
 
 
 def fit_boosting(X, y, settings):
-    return HistGradientBoostingClassifier(max_iter=200, min_samples_leaf=50, early_stopping=False, random_state=42, **settings).fit(X, y)
+    return HistGradientBoostingClassifier(early_stopping=False, random_state=42, **settings).fit(X, y)
 
 
 def fit_logistic(F, y):
@@ -52,8 +59,12 @@ def predict(model, X):
     return model.predict_proba(X)[:, 1]
 
 
-def fold_auc(fit, X, y, groups):
-    return [auc(y.iloc[b], predict(fit(X.iloc[a], y.iloc[a]), X.iloc[b])) for a, b in GroupKFold(5).split(X, y, groups)]
+def cross_validate(fit, X, y, groups):
+    p, folds = np.zeros(len(y)), []
+    for a, b in GroupKFold(5).split(X, y, groups):
+        p[b] = predict(fit(X.iloc[a], y.iloc[a]), X.iloc[b])
+        folds.append(measures(y.iloc[b], p[b])["auc"])
+    return {"auc": float(np.mean(folds)), "log_loss": float(log_loss(y, p)), "folds": folds}
 
 
 def simplest_good_enough(scores):
@@ -64,49 +75,47 @@ def simplest_good_enough(scores):
     return best
 
 
-def choose(d):
+def choose(d, outcome):
     d = d[split(d)[0]]
-    F, X = flag_table(d), features(d)
-    folds = list(GroupKFold(5).split(F, d.closed, d.address_id))
-    rows = {"count": [auc(d.closed.iloc[b], F.iloc[b].sum(axis=1)) for _, b in folds],
-            "logistic": fold_auc(fit_logistic, F, d.closed, d.address_id)}
-    grid = [fold_auc(lambda A, y, s=s: fit_boosting(A, y, s), X, d.closed, d.address_id) for s in SETTINGS]
-    best = int(np.argmax([np.mean(g) for g in grid]))
-    rows["boosting"] = grid[best]
-    means = {k: float(np.mean(v)) for k, v in rows.items()}
-    return {"companies": len(d), "cv_auc": means, "cv_folds": rows, "settings": SETTINGS[best],
-            "grid": [{**s, "auc": float(np.mean(g))} for s, g in zip(SETTINGS, grid)], "main": simplest_good_enough(means)}
+    F, X, y, groups = flag_table(d), features(d), d[outcome], d.address_id
+    count = [measures(y.iloc[b], F.iloc[b].sum(axis=1))["auc"] for _, b in GroupKFold(5).split(F, y, groups)]
+    logistic = cross_validate(fit_logistic, F, y, groups)
+    grid = [{**s, **cross_validate(lambda A, b, s=s: fit_boosting(A, b, s), X, y, groups)} for s in GRIDS[outcome]]
+    best = max(grid, key=lambda g: g["auc"]) if outcome == "closed" else min(grid, key=lambda g: g["log_loss"])
+    means = {"count": float(np.mean(count)), "logistic": logistic["auc"], "boosting": best["auc"]}
+    return {"companies": len(d), "cv_auc": means, "cv_folds": {"count": count, "logistic": logistic["folds"], "boosting": best["folds"]},
+            "settings": {k: best[k] for k in GRIDS[outcome][0]}, "grid": [{k: v for k, v in g.items() if k != "folds"} for g in grid],
+            "main": simplest_good_enough(means)}
 
 
-def scores_for(train, new, settings):
+def scores_for(train, new, outcome, settings):
     """Score of every model for the companies in `new`, trained on `train`."""
-    F, G = flag_table(train), flag_table(new)
-    out = {"count": G.sum(axis=1).to_numpy(float), "logistic": predict(fit_logistic(F, train.closed), G)}
+    F, G, y = flag_table(train), flag_table(new), train[outcome]
+    out = {"count": G.sum(axis=1).to_numpy(float), "logistic": predict(fit_logistic(F, y), G)}
     for name, version in (("boosting", "full"), ("published columns", "published"), ("one download", "one download")):
-        out[name] = predict(fit_boosting(features(train, version), train.closed, settings), features(new, version))
+        out[name] = predict(fit_boosting(features(train, version), y, settings), features(new, version))
     return out
 
 
-def evaluate(d, choice):
+def evaluate(d, choice, outcome, reps=500):
     train, test = split(d)
     d_test = d[test]
-    y, groups = d_test.closed.to_numpy(), d_test.address_id.to_numpy()
-    scores = scores_for(d[train], d_test, choice["settings"])
-    measures = {"auc": auc, "top_10": lambda y, s, w=None: capture(y, s, 0.1, w), "top_20": lambda y, s, w=None: capture(y, s, 0.2, w)}
-    out = {"companies": len(d_test), "closed": float(y.mean()), "models": {k: {} for k in scores}}
-    for m, fn in measures.items():
-        ranges = intervals(scores, y, groups, fn)
-        for k, s in scores.items():
-            out["models"][k] |= {m: fn(y, s), f"{m}_interval": ranges[k]}
-    out["calibration"] = calibration(y, scores[choice["main"]]).to_dict("records")
-    return out
+    y = d_test[outcome].to_numpy()
+    scores = scores_for(d[train], d_test, outcome, choice["settings"])
+    ranges = intervals(scores, y, d_test.address_id.to_numpy(), reps)
+    models = {k: {m: v for name, value in measures(y, s).items() for m, v in ((name, value), (f"{name}_interval", ranges[k][name]))}
+              for k, s in scores.items()}
+    return {"companies": len(d_test), "share": float(y.mean()), "models": models,
+            "calibration": calibration(y, scores[choice["main"]]).to_dict("records")}
 
 
 if __name__ == "__main__":
     companies = study(pd.read_parquet("data/companies.parquet"))
     if sys.argv[1] == "choose":
-        result, path = choose(companies), CHOICE
+        path, result = CHOICE, {o: choose(companies, o) for o in GRIDS}
     else:
-        result, path = evaluate(companies, json.loads(CHOICE.read_text())), RESULTS
+        chosen = json.loads(CHOICE.read_text())
+        path, result = RESULTS, {o: evaluate(companies, chosen[o], o) for o in GRIDS}
     path.write_text(json.dumps(result, indent=1) + "\n")
-    print(json.dumps(result, indent=1))
+    for o, r in result.items():
+        print(o, json.dumps(r["cv_auc"] | {"main": r["main"], "settings": r["settings"]} if "cv_auc" in r else r["models"], indent=1))

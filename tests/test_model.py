@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from model import features, fit_boosting, predict, simplest_good_enough, split
+from model import GRIDS, choose, evaluate, features, fit_boosting, predict, simplest_good_enough, split
 
 
 def companies(n=2000, seed=0):
@@ -17,6 +17,7 @@ def companies(n=2000, seed=0):
     for c in ("officers", "days_overdue", "at_address", "division", "former_names"):
         d[f"{c}_now"] = d[c].sample(frac=1, random_state=seed).to_numpy()
     d["closed"] = rng.random(n) < np.where(d.days_overdue > 30, 0.7, 0.2)
+    d["forced"] = d.closed & (rng.random(n) < np.where(d.charges > 0, 0.5, 0.1))
     return d
 
 
@@ -42,7 +43,7 @@ def test_versions_use_the_columns_they_claim():
 def test_boosting_learns_and_copes_with_an_unknown_industry():
     d = companies()
     train, test = split(d)
-    model = fit_boosting(features(d, "full")[train], d.closed[train], {"max_leaf_nodes": 7, "learning_rate": 0.1})
+    model = fit_boosting(features(d, "full")[train], d.closed[train], GRIDS["closed"][1])
     p = predict(model, features(d, "full")[test])
     late = d.days_overdue[test] > 30
     assert p[late].mean() - p[~late].mean() > 0.35
@@ -58,3 +59,21 @@ def test_boosting_learns_and_copes_with_an_unknown_industry():
 ])
 def test_a_heavier_model_has_to_earn_its_place(scores, winner):
     assert simplest_good_enough(scores) == winner
+
+
+@pytest.mark.parametrize("outcome, best", [("closed", lambda g: -g["auc"]), ("forced", lambda g: g["log_loss"])])
+def test_each_outcome_has_its_own_grid_and_yardstick(outcome, best, monkeypatch):
+    small = [{**s, "max_iter": 10} for s in GRIDS[outcome][:2]]
+    monkeypatch.setitem(GRIDS, outcome, small)
+    c = choose(companies(), outcome)
+    assert [{k: g[k] for k in small[0]} for g in c["grid"]] == small
+    assert c["settings"] == {k: v for k, v in min(c["grid"], key=best).items() if k in small[0]}
+
+
+def test_evaluation_only_uses_test_companies():
+    d = companies()
+    r = evaluate(d, {"settings": {**GRIDS["closed"][0], "max_iter": 20}, "main": "boosting"}, "closed", reps=20)
+    assert r["companies"] == split(d)[1].sum()
+    assert set(r["models"]) == {"count", "logistic", "boosting", "published columns", "one download"}
+    m = r["models"]["boosting"]
+    assert m["auc_interval"][0] < m["auc"] < m["auc_interval"][1] and m["auc"] > 0.7

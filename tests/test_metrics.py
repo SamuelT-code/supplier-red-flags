@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from sklearn.metrics import roc_auc_score
 
-from metrics import auc, calibration, capture, intervals, poisson_ratio, wilson
+from metrics import calibration, intervals, measures, poisson_ratio, wilson
 
 
 def draw(n=3000, seed=0):
@@ -14,25 +14,25 @@ def draw(n=3000, seed=0):
 def test_auc_matches_scikit_learn_with_ties_and_weights():
     y, s = draw()
     w = np.random.default_rng(1).poisson(1, len(y))
-    assert auc(y, s) == pytest.approx(roc_auc_score(y, s))
-    assert auc(y, s, w) == pytest.approx(roc_auc_score(y, s, sample_weight=w))
+    assert measures(y, s)["auc"] == pytest.approx(roc_auc_score(y, s))
+    assert measures(y, s, w)["auc"] == pytest.approx(roc_auc_score(y, s, sample_weight=w))
 
 
-def test_capture_splits_ties_evenly():
+def test_the_top_of_the_ranking_splits_ties_evenly():
     y = np.array([1, 0, 1, 0, 1, 0, 0, 0, 0, 0])
     s = np.array([9, 9, 5, 5, 5, 5, 1, 1, 1, 1])
-    # the top 20% holds one of three closings, the next 40% the other two
-    assert capture(y, s, 0.2) == pytest.approx(1 / 3)
-    assert capture(y, s, 0.4) == pytest.approx(1 / 3 + 1 / 3)
-    assert capture(y, np.ones(10), 0.1) == pytest.approx(0.1)
+    # the best 20% holds one of the three closings, and half of it by chance holds half of one
+    assert measures(y, s)["found_in_top_20"] == pytest.approx(1 / 3)
+    assert measures(y, s)["found_in_top_10"] == pytest.approx(1 / 6)
+    assert measures(y, np.ones(10))["found_in_top_10"] == pytest.approx(0.1)
 
 
 def test_intervals_resample_whole_addresses():
     y, s = draw(1000)
-    alone = intervals({"m": s}, y, np.arange(1000), auc, reps=300)["m"]
-    copies = intervals({"m": np.tile(s, 4)}, np.tile(y, 4), np.tile(np.arange(1000), 4), auc, reps=300)["m"]
+    alone = intervals({"m": s}, y, np.arange(1000), reps=300)["m"]["auc"]
+    copies = intervals({"m": np.tile(s, 4)}, np.tile(y, 4), np.tile(np.arange(1000), 4), reps=300)["m"]["auc"]
     assert copies[1] - copies[0] == pytest.approx(alone[1] - alone[0], rel=0.25)
-    assert alone[0] < auc(y, s) < alone[1]
+    assert alone[0] < measures(y, s)["auc"] < alone[1]
 
 
 def test_calibration_compares_predicted_with_observed():

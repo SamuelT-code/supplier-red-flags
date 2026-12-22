@@ -76,3 +76,7 @@ GeBIZ gives the supplier's name but no UEN. A name is linked when it equals the 
 - A closing is not wrongdoing, and many are voluntary.
 - The register gives no closing dates, so a supplier may have closed long after its contract ended.
 - The period includes COVID-19. The rates describe these seven years, not the next seven.
+
+## Added after the first results
+
+The first comparison of suppliers counted every closing. It showed 78 closings where 512 were expected, but half of the 78 were forced, against one in fifty among all companies. So the same comparison was made for forced closings alone. It uses a second model, trained on forced closings in the same training companies. Forced closings are rare and the expected number has to be right, so smaller trees were tried and the choice was made on cross-validated log loss.
