@@ -40,9 +40,9 @@
 
 ### 7. Links that cannot be right, because the company was registered after the award
 
-| links | impossible | pct_expected_by_chance |
-| --- | --- | --- |
-| 5071 | 0 | 17.1 |
+| links_with_one_candidate | impossible |
+| --- | --- |
+| 5071 | 0 |
 
 ### 8. Values that changed between the two registers
 
@@ -61,3 +61,33 @@
 | new | low_capital | overdue | one_officer | secured_debt | no_auditor | shared_address | general_trading | renamed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 31.0 | 37.0 | 21.2 | 6.5 | 15.0 | 71.6 | 26.3 | 12.3 | 14.6 |
+
+### 11. Officers per live company, by age: the 2026 column keeps growing, so it no longer counts current officers only
+
+| age | february_2020 | november_2026 |
+| --- | --- | --- |
+| under 1 year | 2.9 | 3.1 |
+| 1 to 3 years | 3.0 | 4.1 |
+| 3 to 10 years | 3.1 | 6.1 |
+| over 10 years | 4.0 | 10.6 |
+
+### 12. How the companies closed, in percent of all closings in the study
+
+| status | companies | pct |
+| --- | --- | --- |
+| Struck Off | 116757 | 92.4 |
+| Gazetted To Be Struck Off | 4125 | 3.3 |
+| Dissolved - Members Voluntary Winding Up | 2431 | 1.9 |
+| In Liquidation - Compulsory Winding Up (Insolvency) | 954 | 0.8 |
+| Dissolved - Creditors Voluntary Winding Up | 624 | 0.5 |
+| In Liquidation - Members voluntary winding up | 497 | 0.4 |
+| In Liquidation - Creditors voluntary winding up | 468 | 0.4 |
+| Dissolved - Compulsory Winding Up (Insolvency) | 231 | 0.2 |
+| In Liquidation - Compulsory Winding Up | 120 | 0.1 |
+| Struck Off (Early Dissolution) | 81 | 0.1 |
+| Struck Off (Early Dissolution - simplified winding up) | 41 | 0.0 |
+| In Liquidation - Simplified Winding Up | 35 | 0.0 |
+| Live (Receiver or Receiver and Manager appointed) | 30 | 0.0 |
+| Dissolved - Compulsory Winding Up | 11 | 0.0 |
+| Dissolved - Simplified Winding Up | 9 | 0.0 |
+| Under Judicial Management | 9 | 0.0 |

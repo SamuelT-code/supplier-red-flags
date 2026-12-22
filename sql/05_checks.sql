@@ -45,14 +45,7 @@ FROM a LEFT JOIN links l USING (key)
 GROUP BY link ORDER BY names DESC;
 
 -- 7. Links that cannot be right, because the company was registered after the award
-WITH single AS (SELECT * FROM links WHERE candidates = 1),
-any_date AS (
-  -- what chance would give: the same awards against every company in the register
-  SELECT avg((SELECT avg((r.registered > d.first_award)::INT) FROM reg26 r WHERE r.entity_type = 'Local Company')) AS share
-  FROM (SELECT DISTINCT date_trunc('month', first_award)::DATE AS first_award FROM single) d
-)
-SELECT count(*) AS links, count(*) FILTER (registered > first_award) AS impossible, round(100 * any_value(share), 1) AS pct_expected_by_chance
-FROM single, any_date;
+SELECT count(*) AS links_with_one_candidate, count(*) FILTER (registered > first_award) AS impossible FROM links WHERE candidates = 1;
 
 -- 8. Values that changed between the two registers
 SELECT
@@ -80,3 +73,17 @@ SELECT
   round(100 * avg(general_trading::INT), 1) AS general_trading,
   round(100 * avg((former_names > 0)::INT), 1) AS renamed
 FROM companies;
+
+-- 11. Officers per live company, by age: the 2026 column keeps growing, so it no longer counts current officers only
+SELECT
+  bands.label AS age,
+  round((SELECT avg(officers) FROM reg20 WHERE entity_type = 'Local Company' AND status = 'Live Company'
+    AND date_diff('day', registered, getvariable('then_date')) / 365.25 BETWEEN bands.low AND bands.high), 1) AS february_2020,
+  round((SELECT avg(officers) FROM reg26 WHERE entity_type = 'Local Company' AND status = 'Live Company'
+    AND date_diff('day', registered, getvariable('now_date')) / 365.25 BETWEEN bands.low AND bands.high), 1) AS november_2026
+FROM (VALUES (1, 'under 1 year', 0, 1), (2, '1 to 3 years', 1, 3), (3, '3 to 10 years', 3, 10), (4, 'over 10 years', 10, 500)) bands(i, label, low, high)
+ORDER BY bands.i;
+
+-- 12. How the companies closed, in percent of all closings in the study
+SELECT n.status, count(*) AS companies, round(100.0 * count(*) / sum(count(*)) OVER (), 1) AS pct
+FROM companies c JOIN reg26 n USING (uen) WHERE c.closed AND NOT c.explored GROUP BY n.status ORDER BY companies DESC;

@@ -8,7 +8,7 @@ import pandas as pd
 
 from flags import flag_table, study
 from metrics import intervals, measures, poisson_ratio, wilson
-from model import CHOICE, GRIDS, scores_for, split
+from model import CHOICE, GRIDS, features, fit_boosting, predict, scores_for, split
 
 THEN, NOW = date(2020, 2, 8), date(2026, 11, 30)
 
@@ -67,8 +67,12 @@ def compare(train, w, f, outcome, settings, timing):
     ranking = {k: scores[k] for k in ("count", "logistic", "boosting")}
     ranges = intervals(ranking, happened, w.company_id.to_numpy())
     other_clock = chance_after(scores["boosting"], period_left(w.first_award, *clock(timing, outcome)))
+    # how much the expected number depends on the size of the trees
+    grid = [chance_after(predict(fit_boosting(features(train), train[outcome], g), features(w)), period_left(w.first_award)).sum()
+            for g in GRIDS[outcome]]
     return {"groups": {k: observed_vs_expected(happened[m], chance[m]) for k, m in groups.items()},
             "timing as seen in letter A": observed_vs_expected(happened, other_clock),
+            "expected with other tree sizes": [float(min(grid)), float(max(grid))],
             "ranking": {k: {m: {"value": v, "interval": ranges[k][m]} for m, v in measures(happened, s).items()} for k, s in ranking.items()}}
 
 
@@ -84,5 +88,6 @@ if __name__ == "__main__":
     rates = pd.concat({o: flag_rates(f, w[o].to_numpy()) for o in GRIDS}, names=["outcome"]).reset_index("outcome")
     rates.to_csv("reports/supplier_flags.csv", index=False, float_format="%.5f")
     for o in out:
-        print(o, {k: [round(v, 3) for v in g.values()] for k, g in out[o]["groups"].items()}, out[o]["timing as seen in letter A"])
+        print(o, {k: [round(v, 3) for v in g.values()] for k, g in out[o]["groups"].items()},
+              out[o]["timing as seen in letter A"], out[o]["expected with other tree sizes"])
         print({k: {m: [round(v["value"], 3), *(round(x, 3) for x in v["interval"])] for m, v in r.items()} for k, r in out[o]["ranking"].items()})

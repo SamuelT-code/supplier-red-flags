@@ -1,0 +1,17 @@
+{
+ "in_the_official_file": 135222,
+ "different_there": 0,
+ "entities_2020": 1642845,
+ "entities_2026": 2138423,
+ "missing_in_2026": 0,
+ "supplier_names": 6144,
+ "linked_names": 5151,
+ "linked_lines": 0.9212903225806451,
+ "linked_value": 0.9542720284791822,
+ "single_links": 5071,
+ "impossible_links": 0,
+ "impossible_by_chance": 0.20504855920535875,
+ "officers_over_10_years_2020": 3.9679176876033386,
+ "officers_over_10_years_2026": 10.632491359407659,
+ "struck_off_share": 0.956170949906267
+}

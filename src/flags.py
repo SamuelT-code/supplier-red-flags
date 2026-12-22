@@ -54,7 +54,7 @@ def table(d):
     for flag in FLAGS:
         # being new is itself an age band, so it is not held equal for age
         others = [f.drop(columns=flag), industry] if flag == "new" else [f.drop(columns=[flag, "new"]), industry, age]
-        row = {"flag": flag, "companies": int(f[flag].sum())}
+        row = {"flag": flag, "companies": int(f[flag].sum()), "total": len(d)}
         for outcome in ("closed", "forced"):
             for kind, covariates in (("", None), ("adjusted_", pd.concat(others, axis=1).to_numpy(float))):
                 r = compare(f[flag].to_numpy(), d[outcome].to_numpy(), d.address_id.to_numpy(), covariates)

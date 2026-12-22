@@ -1,4 +1,5 @@
 """Turn the raw registers and awards into the two small tables the analysis needs. Run with: make build"""
+import json
 from pathlib import Path
 
 import duckdb
@@ -31,5 +32,7 @@ if __name__ == "__main__":
         export(con, "data")
         con.execute("COPY timing TO 'reports/timing.csv' (HEADER)")
         Path("reports/data_quality_tables.md").write_text(run(con, Path("sql/05_checks.sql").read_text()) + "\n")
+        facts = con.execute(Path("sql/06_facts.sql").read_text()).df().to_dict("records")[0]
+        Path("reports/facts.json").write_text(json.dumps(facts, indent=1) + "\n")
         for t in ("companies", "suppliers"):
             print(t, con.execute(f"SELECT count(*) FROM 'data/{t}.parquet'").fetchone()[0], "rows")
