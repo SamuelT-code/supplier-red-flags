@@ -1,0 +1,286 @@
+{
+ "accessed": "2026-12-22",
+ "licence": "Singapore Open Data Licence version 1.0, https://data.gov.sg/open-data-licence",
+ "files": [
+  {
+   "path": "2020-02/acra_a.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-a.csv",
+   "sha256": "6bd0a1c8a331287c1e2bd3436839563bdfd1fd3dab777a200d1013273c302edc"
+  },
+  {
+   "path": "2020-02/acra_b.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-b.csv",
+   "sha256": "4d290fb43e391bb3b2f4f70ac4365c1b878d74aa94ec08a483848dab344ca61c"
+  },
+  {
+   "path": "2020-02/acra_c.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-c.csv",
+   "sha256": "fde64ff98f799e170e01ebfea92694b4bd257929031082989ba57ab397161e44"
+  },
+  {
+   "path": "2020-02/acra_d.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-d.csv",
+   "sha256": "db5f7e88f99b48535541205efcdcd69e60a1b55bb38224275256d363e1b64353"
+  },
+  {
+   "path": "2020-02/acra_e.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-e.csv",
+   "sha256": "1a6e6852f35d992ddfbfdc162ddac3af8756f641bdb3fc82688e0cc719b0802e"
+  },
+  {
+   "path": "2020-02/acra_f.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-f.csv",
+   "sha256": "aad3571bab4d37095f35bb7d55b97088c3c9d758a5e78f3e8c09643a7d3589bd"
+  },
+  {
+   "path": "2020-02/acra_g.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-g.csv",
+   "sha256": "c34eeea11464dd497ce7e5b927816801974aa155c2e3bc48ff5d76a45b4e394c"
+  },
+  {
+   "path": "2020-02/acra_h.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-h.csv",
+   "sha256": "511a3fdd391fc5a5469d48d2a5aa9f4d7bb6c2387ef2eb1b83e68cf3d4d9c37a"
+  },
+  {
+   "path": "2020-02/acra_i.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-i.csv",
+   "sha256": "75c11e58d5e1c83361ea471cc87aac4910f6538221fbda4c4603e04010b778f0"
+  },
+  {
+   "path": "2020-02/acra_j.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-j.csv",
+   "sha256": "1dcb718e4500282cb33b9549672c81bc5abd04e11056bb6795c8946e9e067177"
+  },
+  {
+   "path": "2020-02/acra_k.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-k.csv",
+   "sha256": "f381df45c90b3a72c0d4f7e6ce651aad8289a856ed512998287222f7b79ddbfb"
+  },
+  {
+   "path": "2020-02/acra_l.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-l.csv",
+   "sha256": "2704e3830b59b45a4afdafabddee2230ff08118a3d3e99a08ce1d6249f6a2c74"
+  },
+  {
+   "path": "2020-02/acra_m.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-m.csv",
+   "sha256": "976a2600f48a847b3c1642b899269bb91cb4d82d865e26cd3ee220d5e499ae23"
+  },
+  {
+   "path": "2020-02/acra_n.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-n.csv",
+   "sha256": "fe670f1ff89f8cae5cfe4946b90acc2e7afb77f208576403b4cfc52bd1a7775c"
+  },
+  {
+   "path": "2020-02/acra_o.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-o.csv",
+   "sha256": "6c0deec24527049ac89ce8b44ad246b7f74651abf25b1bc45cf09c8442a1aaf8"
+  },
+  {
+   "path": "2020-02/acra_others.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-others.csv",
+   "sha256": "8106c416cca1d1ae06aa0f6f7955e94520c0d188c3bbe993c8802efe802b4676"
+  },
+  {
+   "path": "2020-02/acra_p.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-p.csv",
+   "sha256": "4aa6359c4da26a0f327aa2c0a557abbb34145812ab8e6eeb45fcebf775d24452"
+  },
+  {
+   "path": "2020-02/acra_q.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-q.csv",
+   "sha256": "75f9ae887d73e2c63aed7081cf5ca65dca8516b40ab96e0dacfd354cb506ce33"
+  },
+  {
+   "path": "2020-02/acra_r.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-r.csv",
+   "sha256": "036ed5d8fccb645ba95a49aa88b6eb55473d800246a4f3645d7ff1d12bdf6f9f"
+  },
+  {
+   "path": "2020-02/acra_s.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-s.csv",
+   "sha256": "2ab651c40a47bd44bba6908e08e5dbe2dc1395ae2df3db018b4acc39f273b19b"
+  },
+  {
+   "path": "2020-02/acra_t.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-t.csv",
+   "sha256": "7e14c024d0dca3b5b97dd059fc43afcc822694de0ce2f394cbf207d35eea86a0"
+  },
+  {
+   "path": "2020-02/acra_u.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-u.csv",
+   "sha256": "47f3bdce8206c2320663d003f56830381acaef87d45f33a2e5154aebd8e7f034"
+  },
+  {
+   "path": "2020-02/acra_v.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-v.csv",
+   "sha256": "0f2d78aebebd513b63162d484dbecff7ae404aa1a22b286909485a902cad96be"
+  },
+  {
+   "path": "2020-02/acra_w.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-w.csv",
+   "sha256": "4f63be3ad9a5264cdf61ca1d5a4580d83001887bd508c638719636d7ae112050"
+  },
+  {
+   "path": "2020-02/acra_x.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-x.csv",
+   "sha256": "f807280ef3286e94175ba38af3e44e391060a8cdcd26528a302b2669a1e56a80"
+  },
+  {
+   "path": "2020-02/acra_y.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-y.csv",
+   "sha256": "1d451d22fea330cb3627a92a731905871d1b0d25b12b84b4683c49f61d88f6da"
+  },
+  {
+   "path": "2020-02/acra_z.csv",
+   "url": "https://raw.githubusercontent.com/hesamuel/coy_name_matcher/bcd40512e9d13194cd92c3c453ae69c66c77cab0/data/acra-information-on-corporate-entities/acra-information-on-corporate-entities-z.csv",
+   "sha256": "7b901d0a7c640d079cde9c2e4db4f048f8103ca39347db6b4e3198e257b97e37"
+  },
+  {
+   "path": "2021/acra_a_2021-01-15.csv",
+   "url": "https://web.archive.org/web/20230327020404id_/https://storage.data.gov.sg/acra-information-on-corporate-entities/resources/acra-information-on-corporate-entities-a-2021-01-15T00-37-18Z.csv",
+   "sha256": "b780f3e224a2a36879dfb90beee469ede336f4f0f749647ac747ec98ee5ef5d6"
+  },
+  {
+   "path": "2026-12/acra_a.csv",
+   "url": "data.gov.sg:d_8575e84912df3c28995b8e6e0e05205a",
+   "sha256": "db7dcbab9598b4559701de7d96ad40503bf942e9201d928f9a7c663200ab1c21"
+  },
+  {
+   "path": "2026-12/acra_b.csv",
+   "url": "data.gov.sg:d_3a3807c023c61ddfba947dc069eb53f2",
+   "sha256": "50c62b047e47ccba124dee5e004e89e001978096f7ace81c200217cc5cf81324"
+  },
+  {
+   "path": "2026-12/acra_c.csv",
+   "url": "data.gov.sg:d_c0650f23e94c42e7a20921f4c5b75c24",
+   "sha256": "27a5d44e2d57bdd847c49f1629774f570974f3af92cfac44256359c9c8491b7d"
+  },
+  {
+   "path": "2026-12/acra_d.csv",
+   "url": "data.gov.sg:d_acbc938ec77af18f94cecc4a7c9ec720",
+   "sha256": "9d1aff4b1def07af1944316f79b2acbf6804fdad1716038de03c80f28011def2"
+  },
+  {
+   "path": "2026-12/acra_e.csv",
+   "url": "data.gov.sg:d_124a9bd407c7a25f8335b93b86e50fdd",
+   "sha256": "db9fa931e9f171be4c5822dc3f90032f6fc72551476234ef9c244db13d2c318a"
+  },
+  {
+   "path": "2026-12/acra_f.csv",
+   "url": "data.gov.sg:d_4526d47d6714d3b052eed4a30b8b1ed6",
+   "sha256": "854f7ea1e1c088f232c1ae9bb3208b4bfde066a8365aa427674ca66323e3259d"
+  },
+  {
+   "path": "2026-12/acra_g.csv",
+   "url": "data.gov.sg:d_b58303c68e9cf0d2ae93b73ffdbfbfa1",
+   "sha256": "ac87adf762a15d3513a01f7c7cff09ec296cfff8aedb028e5d99e3b93defb7e5"
+  },
+  {
+   "path": "2026-12/acra_h.csv",
+   "url": "data.gov.sg:d_fa2ed456cf2b8597bb7e064b08fc3c7c",
+   "sha256": "bca19837baaaec4f19fffb0ef7851ce2dbf3305377f6caa2d3c395ce97290133"
+  },
+  {
+   "path": "2026-12/acra_i.csv",
+   "url": "data.gov.sg:d_85518d970b8178975850457f60f1e738",
+   "sha256": "761d088ef837f2994f67a5c5d629bc39f4546f2a2050073b354399c3821b5450"
+  },
+  {
+   "path": "2026-12/acra_j.csv",
+   "url": "data.gov.sg:d_478f45a9c541cbe679ca55d1cd2b970b",
+   "sha256": "2ef79e8e980b1dac61c2514856c9c6c18bf43b5cde32079be9129eefc906b52e"
+  },
+  {
+   "path": "2026-12/acra_k.csv",
+   "url": "data.gov.sg:d_5573b0db0575db32190a2ad27919a7aa",
+   "sha256": "553c789fa75f1625e429dbf3a6f08af5a06e23dc81e89c153eeca96b0419771e"
+  },
+  {
+   "path": "2026-12/acra_l.csv",
+   "url": "data.gov.sg:d_a2141adf93ec2a3c2ec2837b78d6d46e",
+   "sha256": "bf1841a55bd0e589268b8a230f268dc8e891a17696e721251edf29b6be6bff91"
+  },
+  {
+   "path": "2026-12/acra_m.csv",
+   "url": "data.gov.sg:d_9af9317c646a1c881bb5591c91817cc6",
+   "sha256": "a73e46bb81b2e2d8029db2bbf018c63b17334f6abe360ac350f530479d98c6ee"
+  },
+  {
+   "path": "2026-12/acra_n.csv",
+   "url": "data.gov.sg:d_67e99e6eabc4aad9b5d48663b579746a",
+   "sha256": "f65d6c841fd7385d6a6647e1d34cbef01efcfde6439376f107fa1fe708d64628"
+  },
+  {
+   "path": "2026-12/acra_o.csv",
+   "url": "data.gov.sg:d_5c4ef48b025fdfbc80056401f06e3df9",
+   "sha256": "f5199059ce83deae38eb1480aef94af293c4bd7575d5016afc2d2917464084d1"
+  },
+  {
+   "path": "2026-12/acra_others.csv",
+   "url": "data.gov.sg:d_300ddc8da4e8f7bdc1bfc62d0d99e2e7",
+   "sha256": "04fa3d084a64a1aed21a37f6435fe37d7a6a93fad213325644179526adadcf80"
+  },
+  {
+   "path": "2026-12/acra_p.csv",
+   "url": "data.gov.sg:d_181005ca270b45408b4cdfc954980ca2",
+   "sha256": "b1444ee606004b4e83fe3566ed8084ff8d02d95d4cde169a8c22f7830ee873f7"
+  },
+  {
+   "path": "2026-12/acra_q.csv",
+   "url": "data.gov.sg:d_4130f1d9d365d9f1633536e959f62bb7",
+   "sha256": "ed58919af6f787390181c8820e7720157b9c543a95874449b8ddd6351a70dc19"
+  },
+  {
+   "path": "2026-12/acra_r.csv",
+   "url": "data.gov.sg:d_2b8c54b2a490d2fa36b925289e5d9572",
+   "sha256": "0c30fcb245676019b023ad479927d70f9cbbfa305d1a1da4da8a6646821fb978"
+  },
+  {
+   "path": "2026-12/acra_s.csv",
+   "url": "data.gov.sg:d_df7d2d661c0c11a7c367c9ee4bf896c1",
+   "sha256": "fc3134ceb58b404d513f1a2b3b6d286dc2774e9ed4611c137336a60c72e18b22"
+  },
+  {
+   "path": "2026-12/acra_t.csv",
+   "url": "data.gov.sg:d_72f37e5c5d192951ddc5513c2b134482",
+   "sha256": "81dfb3bbb856a28ba6ccd95ece3dad45150ee1abc3d936b2f533fbdf6fcb3ba3"
+  },
+  {
+   "path": "2026-12/acra_u.csv",
+   "url": "data.gov.sg:d_0cc5f52a1f298b916f317800251057f3",
+   "sha256": "764e7be4439d34225d33ef8bdc00443f73dd89b6812c664a9268b1d177e618b1"
+  },
+  {
+   "path": "2026-12/acra_v.csv",
+   "url": "data.gov.sg:d_e97e8e7fc55b85a38babf66b0fa46b73",
+   "sha256": "4a0ffdea08cc39e6762d3f96c32b688ab85df36577ca58f971b6cd1208950a8f"
+  },
+  {
+   "path": "2026-12/acra_w.csv",
+   "url": "data.gov.sg:d_af2042c77ffaf0db5d75561ce9ef5688",
+   "sha256": "a790d40d7cf725b2d3d3b517a66961deb854e315715ad44e99ce01ccd54aaa8b"
+  },
+  {
+   "path": "2026-12/acra_x.csv",
+   "url": "data.gov.sg:d_1cd970d8351b42be4a308d628a6dd9d3",
+   "sha256": "255b469d990715c1db1b7dfe2b351fb075358abb971afff6881f70b666593b56"
+  },
+  {
+   "path": "2026-12/acra_y.csv",
+   "url": "data.gov.sg:d_31af23fdb79119ed185c256f03cb5773",
+   "sha256": "ad6a25f5dff3c246b99a1bffe5bcd407dc2da504f91d611495c25572095c3bec"
+  },
+  {
+   "path": "2026-12/acra_z.csv",
+   "url": "data.gov.sg:d_4e3db8955fdcda6f9944097bef3d2724",
+   "sha256": "b8c2a5fdc5a19089d4118d73be234264f3aa1b9559ebd930e420590383058ae4"
+  },
+  {
+   "path": "gebiz.csv",
+   "url": "data.gov.sg:d_acde1106003906a75c3fa052592f2fcb",
+   "sha256": "cff64371cb6d84348fb05f23068e9287a8bba6d7e7cb049c10226dc7f6afa30e"
+  }
+ ]
+}
