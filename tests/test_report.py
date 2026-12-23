@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -28,6 +29,13 @@ def test_the_sentence_about_forced_closings_follows_the_interval():
     assert "less often" in report.forced_sentence(g | {"ratio": 0.5, "low": 0.3, "high": 0.8})
 
 
+def test_numbers_stand_in_the_order_of_the_flags_they_belong_to(text):
+    f = report.read()["flags"]
+    assert f"almost no capital or no auditor were wound up only half as often as the rest " \
+           f"({f.forced_adjusted_ratio['low_capital']:.2f} and {f.forced_adjusted_ratio['no_auditor']:.2f} times)" in text
+    assert f"is {f.closed_adjusted_ratio['general_trading']:.2f} and {f.closed_adjusted_ratio['renamed']:.2f}" in text
+
+
 def test_ranges_that_round_to_one_number_are_written_once():
     assert report.times(1.171, 1.188) == "about 1.2 times"
     assert report.times(1.04, 1.76) == "1.0 to 1.8 times"
@@ -36,3 +44,10 @@ def test_ranges_that_round_to_one_number_are_written_once():
 def test_readme_holds_the_current_results():
     readme = (ROOT / "README.md").read_text()
     assert report.fill(readme, report.texts()) == readme, "run make report"
+
+
+def test_the_data_quality_page_only_quotes_its_tables():
+    page, tables = ((ROOT / f"reports/{f}.md").read_text() for f in ("data_quality", "data_quality_tables"))
+    quoted = re.findall(r"\d{1,3}(?:,\d{3})+|\d+\.\d+", page)
+    assert len(quoted) > 20
+    assert not {n for n in quoted if n.replace(",", "") not in re.findall(r"[\d.]+", tables)}
