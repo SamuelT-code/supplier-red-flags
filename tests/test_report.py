@@ -33,7 +33,7 @@ def test_the_sentence_about_forced_closings_follows_the_interval():
 def test_late_accounts_are_the_flag_for_closings_of_any_kind(text):
     ratio = report.read()["flags"].closed_adjusted_ratio
     assert ratio.idxmax() == "overdue"
-    assert f"still closed {ratio['overdue']:.1f} times as often, and no other flag gets past {ratio.drop('overdue').max():.1f}" in text
+    assert f"still closed {ratio['overdue']:.1f} times as often, and the next highest is {ratio.drop('overdue').max():.1f}" in text
 
 
 def test_secured_debt_is_the_flag_for_forced_closings(text):

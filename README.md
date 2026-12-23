@@ -7,9 +7,9 @@ Before signing with a supplier, procurement and risk teams look for warning sign
 <!-- results:start -->
 Of 307,517 companies that were live in the old register, 41% had closed by November 2026.
 
-Overdue accounts are the strongest warning. 71% of the companies whose accounts were more than 30 days late closed, against 35% of the others. With the other flags, age and industry held equal they still closed 1.9 times as often, and no other flag gets past 1.2. That includes having fewer than two officers, which looks almost as bad at first (66% against 39%).
+Overdue accounts are the strongest warning. 71% of the companies whose accounts were more than 30 days late closed, against 35% of the others. With the other flags, age and industry held equal they still closed 1.9 times as often, and the next highest is 1.2, for having fewer than two officers, which looks almost as bad at first (66% against 39%).
 
-Most of these closings are not the kind a buyer fears. 96% of the closed companies were struck off the register, the usual end for a company that no longer trades. Only 0.8% of all companies were wound up by a court or by creditors, and for those the picture changes. Secured debt matters most: with everything else held equal, such companies were wound up 2.3 times as often. Overdue accounts (1.4 times), an earlier name (1.4) and being new (1.2) point the same way. Companies with almost no capital (0.49) or no auditor (0.48) were wound up only half as often.
+Most of these closings are not the kind a buyer fears. 96% of the closed companies were struck off the register or about to be, the usual end for a company that no longer trades. Only 0.8% of all companies were wound up by a court or by creditors, and for those the picture changes. Secured debt matters most: with everything else held equal, such companies were wound up 2.3 times as often. Overdue accounts (1.4 times), an earlier name (1.4) and being new (1.2) point the same way. Companies with almost no capital (0.49) or no auditor (0.48) were wound up only half as often.
 
 ![Share of companies that closed with and without each red flag](docs/flags.png)
 
