@@ -7,21 +7,23 @@ Before signing with a supplier, procurement and risk teams look for warning sign
 <!-- results:start -->
 Of 307,517 companies that were live in the old register, 41% had closed by November 2026.
 
-**For closings of any kind, look at overdue accounts.** 71% of the companies whose accounts were more than 30 days late closed, against 35% of the others. With the other flags, age and industry held equal they still closed 1.9 times as often, and no other flag gets past 1.2. That includes having fewer than two officers, which looks almost as bad at first (66% against 39%).
+Overdue accounts are the strongest warning. 71% of the companies whose accounts were more than 30 days late closed, against 35% of the others. With the other flags, age and industry held equal they still closed 1.9 times as often, and no other flag gets past 1.2. That includes having fewer than two officers, which looks almost as bad at first (66% against 39%).
 
-**For the closings that hurt a buyer, look at secured debt.** 96% of the closed companies were struck off the register, the usual end for a company that no longer trades. Only 0.8% of all companies were wound up by a court or by creditors. Everything else held equal, companies with secured debt were wound up 2.3 times as often. Overdue accounts (1.4 times), an earlier name (1.4) and being new (1.2) point the same way. Companies with almost no capital (0.49) or no auditor (0.48) were wound up only half as often.
-
-**Counting red flags finds the wrong companies.** For forced closings the number of flags does worse than a coin flip. Its AUC is 0.41 (95% interval 0.39 to 0.44).
-
-**Government suppliers close less often, but are wound up about as often.** Of 3,845 companies that won a tender, 77 closed afterwards, where their profiles predicted 495. But they were wound up by a court or creditors about as often as similar companies: 39 times, where 34 were expected (ratio 1.15, 95% interval 0.82 to 1.57).
-
-**For suppliers, a missing auditor is the flag to ask about.** 17 suppliers without an auditor were wound up, where 7 were expected (ratio 2.5, 95% interval 1.5 to 4.0). Among all companies a missing auditor points the other way. Closings of any kind were more common among suppliers that were new (4.5% against 1.7%), had almost no capital (4.0% against 1.8%) or had no auditor (3.3% against 1.4%). Fewer than two officers shows up too, but only 42 suppliers had that.
+Most of these closings are not the kind a buyer fears. 96% of the closed companies were struck off the register, the usual end for a company that no longer trades. Only 0.8% of all companies were wound up by a court or by creditors, and for those the picture changes. Secured debt matters most: with everything else held equal, such companies were wound up 2.3 times as often. Overdue accounts (1.4 times), an earlier name (1.4) and being new (1.2) point the same way. Companies with almost no capital (0.49) or no auditor (0.48) were wound up only half as often.
 
 ![Share of companies that closed with and without each red flag](docs/flags.png)
 
 The dots are plain shares. The ratios in the text hold the other flags, age and industry equal, so the two can differ, as they do for new companies.
 
-A model on the values behind the flags does better than the checklist. These are the scores on 88,833 companies it had not seen:
+### Government suppliers
+
+Of 3,845 companies that won a tender, 77 closed afterwards, where their profiles predicted 495. But they were wound up by a court or creditors about as often as similar companies: 39 times, where 34 were expected (ratio 1.15, 95% interval 0.82 to 1.57).
+
+The flags mean something else for them. 17 suppliers without an auditor were wound up, where 7 were expected (ratio 2.5, 95% interval 1.5 to 4.0), although among all companies a missing auditor points the other way. Closings of any kind were more common among suppliers that were new (4.5% against 1.7%), had almost no capital (4.0% against 1.8%) or had no auditor (3.3% against 1.4%). Fewer than two officers shows up too, but only 42 suppliers had that.
+
+### Counting flags or using a model
+
+Adding up red flags, as a checklist does, finds the wrong companies. For closings by a court or creditors it ranks worse than a coin flip, with an AUC of 0.41 (95% interval 0.39 to 0.44). A model on the values behind the flags does better. These are the scores on 88,833 companies it had not seen:
 
 | Ranking by | AUC, any closing | AUC, wound up by a court or creditors | Of those, found in the top 10% |
 | --- | --- | --- | --- |
@@ -33,7 +35,7 @@ Among the suppliers the trees reach 0.61 for any closing (0.55 to 0.68) and 0.71
 
 ### The score that was too good
 
-data.gov.sg only serves the latest register, so the easy way to build this is to download it once and predict who is no longer live. The same trees then reach an AUC of 0.96. That score is an illusion, because today's values were recorded after the companies closed. One column is enough: a closed company stops filing, so the due date of its next accounts stays in the past. In the 2026 register that date is more than a year old for 91% of the closed companies and 7% of the live ones. With the old register and only the due date taken from 2026, the AUC is already 0.96. With the old values of the same columns it is 0.72.
+data.gov.sg only serves the latest register, so the easy way to build this is to download it once and predict who is no longer live. The same trees then reach an AUC of 0.96. That score means nothing, because today's values were recorded after the companies closed. One column is enough to give it away. A closed company stops filing, so the due date of its next accounts stays in the past. In the 2026 register that date is more than a year old for 91% of the closed companies and 7% of the live ones. With the old register and only the due date taken from 2026, the AUC is already 0.96. With the old values of the same columns it is 0.72.
 <!-- results:end -->
 
 ## Data

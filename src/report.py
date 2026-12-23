@@ -43,21 +43,23 @@ def results_text(r):
     bare, ranking = sup["forced"]["groups"]["no_auditor"], {o: sup[o]["ranking"]["boosting"]["auc"] for o in ("closed", "forced")}
     return f"""Of {n:,} companies that were live in the old register, {share:.0%} had closed by November 2026.
 
-**For closings of any kind, look at overdue accounts.** {late.closed_with:.0%} of the companies whose accounts were more than 30 days late closed, against {late.closed_without:.0%} of the others. With the other flags, age and industry held equal they still closed {any_ratio["overdue"]:.1f} times as often, and no other flag gets past {any_ratio.drop("overdue").max():.1f}. That includes having fewer than two officers, which looks almost as bad at first ({one.closed_with:.0%} against {one.closed_without:.0%}).
+Overdue accounts are the strongest warning. {late.closed_with:.0%} of the companies whose accounts were more than 30 days late closed, against {late.closed_without:.0%} of the others. With the other flags, age and industry held equal they still closed {any_ratio["overdue"]:.1f} times as often, and no other flag gets past {any_ratio.drop("overdue").max():.1f}. That includes having fewer than two officers, which looks almost as bad at first ({one.closed_with:.0%} against {one.closed_without:.0%}).
 
-**For the closings that hurt a buyer, look at secured debt.** {facts["struck_off_share"]:.0%} of the closed companies were struck off the register, the usual end for a company that no longer trades. Only {forced_share:.1%} of all companies were wound up by a court or by creditors. Everything else held equal, companies with secured debt were wound up {ratio["secured_debt"]:.1f} times as often. Overdue accounts ({ratio["overdue"]:.1f} times), an earlier name ({ratio["renamed"]:.1f}) and being new ({ratio["new"]:.1f}) point the same way. Companies with almost no capital ({ratio["low_capital"]:.2f}) or no auditor ({ratio["no_auditor"]:.2f}) were wound up only half as often.
-
-**Counting red flags finds the wrong companies.** For forced closings the number of flags does worse than a coin flip. Its AUC is {k["count"]["auc"]:.2f} (95% interval {interval(k["count"]["auc_interval"])}).
-
-**Government suppliers close less often, but are wound up about as often.** Of {closed["suppliers"]:,} companies that won a tender, {closed["observed"]} closed afterwards, where their profiles predicted {closed["expected"]:.0f}. But {forced_sentence(forced)}.
-
-**For suppliers, a missing auditor is the flag to ask about.** {bare["observed"]} suppliers without an auditor were wound up, where {bare["expected"]:.0f} were expected (ratio {bare["ratio"]:.1f}, 95% interval {interval((bare["low"], bare["high"]), 1)}). Among all companies a missing auditor points the other way. Closings of any kind were more common among suppliers that were new ({won["new"][1]}), had almost no capital ({won["low_capital"][1]}) or had no auditor ({won["no_auditor"][1]}). Fewer than two officers shows up too, but only {won["one_officer"][0]} suppliers had that.
+Most of these closings are not the kind a buyer fears. {facts["struck_off_share"]:.0%} of the closed companies were struck off the register, the usual end for a company that no longer trades. Only {forced_share:.1%} of all companies were wound up by a court or by creditors, and for those the picture changes. Secured debt matters most: with everything else held equal, such companies were wound up {ratio["secured_debt"]:.1f} times as often. Overdue accounts ({ratio["overdue"]:.1f} times), an earlier name ({ratio["renamed"]:.1f}) and being new ({ratio["new"]:.1f}) point the same way. Companies with almost no capital ({ratio["low_capital"]:.2f}) or no auditor ({ratio["no_auditor"]:.2f}) were wound up only half as often.
 
 ![Share of companies that closed with and without each red flag](docs/flags.png)
 
 The dots are plain shares. The ratios in the text hold the other flags, age and industry equal, so the two can differ, as they do for new companies.
 
-A model on the values behind the flags does better than the checklist. These are the scores on {test["closed"]["companies"]:,} companies it had not seen:
+### Government suppliers
+
+Of {closed["suppliers"]:,} companies that won a tender, {closed["observed"]} closed afterwards, where their profiles predicted {closed["expected"]:.0f}. But {forced_sentence(forced)}.
+
+The flags mean something else for them. {bare["observed"]} suppliers without an auditor were wound up, where {bare["expected"]:.0f} were expected (ratio {bare["ratio"]:.1f}, 95% interval {interval((bare["low"], bare["high"]), 1)}), although among all companies a missing auditor points the other way. Closings of any kind were more common among suppliers that were new ({won["new"][1]}), had almost no capital ({won["low_capital"][1]}) or had no auditor ({won["no_auditor"][1]}). Fewer than two officers shows up too, but only {won["one_officer"][0]} suppliers had that.
+
+### Counting flags or using a model
+
+Adding up red flags, as a checklist does, finds the wrong companies. For closings by a court or creditors it ranks worse than a coin flip, with an AUC of {k["count"]["auc"]:.2f} (95% interval {interval(k["count"]["auc_interval"])}). A model on the values behind the flags does better. These are the scores on {test["closed"]["companies"]:,} companies it had not seen:
 
 | Ranking by | AUC, any closing | AUC, wound up by a court or creditors | Of those, found in the top 10% |
 | --- | --- | --- | --- |
@@ -69,7 +71,7 @@ Among the suppliers the trees reach {ranking["closed"]["value"]:.2f} for any clo
 
 ### The score that was too good
 
-data.gov.sg only serves the latest register, so the easy way to build this is to download it once and predict who is no longer live. The same trees then reach an AUC of {c["one download"]["auc"]:.2f}. That score is an illusion, because today's values were recorded after the companies closed. One column is enough: a closed company stops filing, so the due date of its next accounts stays in the past. In the 2026 register that date is more than a year old for {facts["year_late_closed"]:.0%} of the closed companies and {facts["year_late_live"]:.0%} of the live ones. With the old register and only the due date taken from 2026, the AUC is already {c["due date only"]["auc"]:.2f}. With the old values of the same columns it is {c["published columns"]["auc"]:.2f}."""
+data.gov.sg only serves the latest register, so the easy way to build this is to download it once and predict who is no longer live. The same trees then reach an AUC of {c["one download"]["auc"]:.2f}. That score means nothing, because today's values were recorded after the companies closed. One column is enough to give it away. A closed company stops filing, so the due date of its next accounts stays in the past. In the 2026 register that date is more than a year old for {facts["year_late_closed"]:.0%} of the closed companies and {facts["year_late_live"]:.0%} of the live ones. With the old register and only the due date taken from 2026, the AUC is already {c["due date only"]["auc"]:.2f}. With the old values of the same columns it is {c["published columns"]["auc"]:.2f}."""
 
 
 def limits_text(r):

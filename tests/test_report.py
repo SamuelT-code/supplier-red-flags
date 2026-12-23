@@ -41,7 +41,7 @@ def test_secured_debt_is_the_flag_for_forced_closings(text):
     ratio = f.forced_adjusted_ratio
     assert ratio.idxmax() == "secured_debt"
     assert set(f.index[f.forced_adjusted_ratio_low > 1]) == {"secured_debt", "overdue", "renamed", "new"}
-    assert f"companies with secured debt were wound up {ratio['secured_debt']:.1f} times as often" in text
+    assert f"Secured debt matters most: with everything else held equal, such companies were wound up {ratio['secured_debt']:.1f} times as often" in text
     assert f"Overdue accounts ({ratio['overdue']:.1f} times), an earlier name ({ratio['renamed']:.1f}) and being new ({ratio['new']:.1f})" in text
     assert f"almost no capital ({ratio['low_capital']:.2f}) or no auditor ({ratio['no_auditor']:.2f})" in text
 
