@@ -52,6 +52,13 @@ def test_the_list_can_be_narrowed_to_forced_closings():
     assert not forced.status.isin(["Struck Off", "Amalgamated", "Live Company"]).any()
 
 
+def test_the_list_does_not_call_a_company_closed_before_it_is():
+    at = open_page("suppliers")
+    assert at.dataframe[0].value.status.str.startswith(("Live", "Gazetted", "In Liquidation")).any()
+    assert at.selectbox(key="status").options[:2] == ["Closed or closing", "Court, creditors or receiver"]
+    assert "in liquidation, about to be struck off or run by a receiver" in text(at)
+
+
 def test_search_finds_a_supplier_and_says_when_there_is_none():
     at = open_page("suppliers")
     at.selectbox(key="status").set_value("all").run()

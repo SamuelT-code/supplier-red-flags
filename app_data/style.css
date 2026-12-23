@@ -1,0 +1,23 @@
+.stMainBlockContainer { max-width: 76rem; margin-inline: auto; }
+h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
+.stMarkdown p { max-width: 72ch; text-wrap: pretty; }
+::selection { background: #f0b440; color: #16313b; }
+
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * { color: #4f6770; opacity: 1; }
+
+.st-key-brand { margin-right: 1.5rem; }
+.st-key-brand p { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+.st-key-brand p::before { content: ""; width: 12px; height: 15px; background: #c9371f; clip-path: polygon(0 0, 100% 0, 78% 27%, 100% 54%, 15% 54%, 15% 100%, 0 100%); }
+.st-key-here a { background: none; }
+.st-key-here a p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.stMain .stPageLink { margin-left: -0.5rem; }
+.stMain .stPageLink:not(.st-key-nav *) p { text-decoration: underline; text-underline-offset: 3px; }
+.st-key-ask { margin-bottom: 1rem; }
+.st-key-foot { margin-top: 3rem; }
+
+/* on a phone the result comes first and stays in view while the answers below it change */
+@media (max-width: 640px) {
+  h1 { font-size: 28px !important; }
+  .st-key-nav > :has(.st-key-brand), .st-key-nav > .st-key-brand { flex: 0 0 100% !important; }
+  .stColumn:has(.st-key-result) { order: -1; position: sticky; top: 0; z-index: 2; padding: 0.5rem 0; background: #f2f8f9; }
+}

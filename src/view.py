@@ -23,6 +23,7 @@ PROFILE = {"age": 14.0, "capital": 400_000.0, "days_overdue": -183, "officers": 
            "former_names": 0, "division": "46", "company_type": "EXEMPT PRIVATE COMPANY LIMITED BY SHARES", "in_sgd": True}
 QUESTIONS = {"age": "Age", "capital": "Paid-up capital", "days_overdue": "Overdue accounts", "officers": "Officers", "charges": "Secured debt",
              "auditor": "Auditor", "at_address": "Shared address", "former_names": "Earlier names", "division": "Industry"}
+VERB = {"closed": "closed", "forced": "were closed by a court or creditors"}
 
 
 def flag_view(group, outcome):
@@ -54,11 +55,34 @@ def percent(p):
 def headline(v, outcome):
     flag = stands_out(v)
     if flag is None:
-        return "No flag stands out: every difference is within the margin of error."
+        return "No flag stands out in the plain shares: every difference is within the margin of error."
     r = v.set_index("flag").loc[flag]
-    verb = "closed" if outcome == "closed" else "were closed by a court or creditors"
     name = SHORT[flag][0].lower() + SHORT[flag][1:]
-    return f"Widest gap: {name}. {percent(r['with'])} of these companies {verb}, against {percent(r['without'])} of the others."
+    return f"Clearest gap: {name}. {percent(r['with'])} of these companies {VERB[outcome]}, against {percent(r['without'])} of the others."
+
+
+def street_rows(v, outcome):
+    """The flags from the worst down, each with one street of companies that have it and one of companies that do not."""
+    v = v.assign(gap=v["with"] - v.without).sort_values("gap", ascending=False, ignore_index=True)
+    of = 100 if v["with"].max() >= 0.1 else 1000  # a street of 100 cannot show 8 in 1,000
+    suppliers = "ratio" not in v
+    rows = []
+    for r in v.to_dict("records"):
+        if suppliers:
+            low, high, low_other, high_other = (percent(r[k]) for k in ("low_with", "high_with", "low_without", "high_without"))
+            note = (f"{r['hits_with']} of {r['n_with']:,} suppliers with the flag {VERB[outcome]}. The 95% interval is {low} to {high}, "
+                    f"against {low_other} to {high_other} without it.")
+        else:
+            often = "about as often" if r["ratio_low"] < 1 < r["ratio_high"] else f"{r['ratio']:.2f} times as often"
+            note = f"With age, industry and the other flags held equal, these companies {VERB[outcome]} {often}."
+        rows.append({
+            "label": r["label"], "with": r["with"], "without": r["without"], "value": percent(r["with"]), "note": note,
+            **({"low": r["low_with"], "high": r["high_with"]} if suppliers else {}),
+            "streets": [{"title": title, "flag": side == "with", "closed": round(of * r[side]), "of": of, "count": f"{of * r[side]:.0f}",
+                         "rest": f"of {of:,} {VERB[outcome]}"} for side, title in (("with", "With the flag"), ("without", "Without it"))]})
+    top = 1.0 if of == 100 else float(v[["high_with", "without"] if suppliers else ["with", "without"]].max().max())
+    flag = stands_out(v)
+    return {"rows": rows, "top": top, "selected": 0 if flag is None else int(v.index[v.flag == flag][0])}
 
 
 def in_100(chance):

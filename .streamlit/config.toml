@@ -2,16 +2,27 @@
 maxUploadSize = 1
 
 [client]
-toolbarMode = "viewer"
+toolbarMode = "minimal"
 
 [browser]
 gatherUsageStats = false
 
 [theme]
 base = "light"
-primaryColor = "#1f4bff"
-backgroundColor = "#f7f7fa"
-secondaryBackgroundColor = "#eceef6"
-textColor = "#16130f"
-paddingTop = "2rem"
-headingFontSizes = ["30px", "22px", "18px", "16px", "14px", "14px"]
+primaryColor = "#0b6470"
+backgroundColor = "#f2f8f9"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#16313b"
+borderColor = "#768f98"
+blueBackgroundColor = "#e1eef1"
+blueTextColor = "#16313b"
+dataframeBorderColor = "#d5e4e8"
+dataframeHeaderBackgroundColor = "#e4eff2"
+dataframeHeaderTextColor = "#16313b"
+baseRadius = "0.25rem"
+font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+headingFontSizes = ["32px", "22px", "22px", "18px", "16px", "16px"]
+headingFontWeights = [600, 600, 400, 600, 600, 600]
+metricValueFontSize = "30px"
+metricValueFontWeight = 600
+paddingTop = "1.25rem"
