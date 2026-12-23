@@ -81,6 +81,10 @@ make app
 
 `make all` runs the tests and recomputes every result from the two tables in `data/`. It needs no internet and takes about two minutes. The tables hold what the analysis uses, without names or addresses for the 342,058 companies in the register sample.
 
+`make app` opens the app. It has the flags, a profile to fill in, and a list of the suppliers.
+
+![The app, with a profile filled in](docs/app.png)
+
 | Step | Command |
 | --- | --- |
 | Download the registers and awards (1.6 GB) and rebuild the two tables | `make data build` |
