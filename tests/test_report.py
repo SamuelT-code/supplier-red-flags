@@ -1,6 +1,7 @@
 import re
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 import report
@@ -34,6 +35,16 @@ def test_numbers_stand_in_the_order_of_the_flags_they_belong_to(text):
     assert f"almost no capital or no auditor were wound up only half as often as the rest " \
            f"({f.forced_adjusted_ratio['low_capital']:.2f} and {f.forced_adjusted_ratio['no_auditor']:.2f} times)" in text
     assert f"is {f.closed_adjusted_ratio['general_trading']:.2f} and {f.closed_adjusted_ratio['renamed']:.2f}" in text
+
+
+def test_the_flags_named_for_suppliers_are_the_ones_with_a_clear_gap(text):
+    t = pd.read_csv(ROOT / "reports/supplier_flags.csv").set_index(["outcome", "flag"])
+    clear = t[(t.low_with > t.high_without) | (t.low_without > t.high_with)]
+    assert set(clear.index) == {("closed", "new"), ("closed", "low_capital"), ("closed", "no_auditor")}
+    for flag, words in (("overdue", "late accounts made no clear difference ({} closed, against {} of the others)"), ("new", "were new ({} against {})"),
+                        ("low_capital", "had almost no capital ({} against {})"), ("no_auditor", "had no auditor ({} against {})")):
+        r = t.loc[("closed", flag)]
+        assert words.format(f"{r.hits_with / r.n_with:.1%}", f"{r.hits_without / r.n_without:.1%}") in text
 
 
 def test_ranges_that_round_to_one_number_are_written_once():

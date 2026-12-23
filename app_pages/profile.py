@@ -57,6 +57,10 @@ with right:
     st.markdown(f"These are the shares of similar companies, live in February 2020, that had closed by November 2026. If the company has already "
                 f"won a government tender, the first number is far too high: {closed['observed']} suppliers closed where their profiles predicted "
                 f"{closed['expected']:.0f}. The second held up: {forced['observed']} against {forced['expected']:.0f}.")
+    bare = suppliers["forced"]["groups"]["no_auditor"]
+    if p["auditor"] == "none":
+        st.markdown(f"Suppliers without an auditor are an exception. {bare['observed']} of them were closed by a court or creditors where "
+                    f"{bare['expected']:.0f} were expected, so for a supplier the second number is too low.")
 
     outcome = st.segmented_control("What moves the number", list(OUTCOMES), default="closed", required=True, format_func=OUTCOMES.get, key="moves")
     m = moves(p, PROFILE, score(outcome))

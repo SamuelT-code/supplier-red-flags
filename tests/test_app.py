@@ -36,6 +36,13 @@ def test_a_worse_profile_gets_a_higher_chance():
     assert float(at.metric[0].value.split()[0]) > float(before.split()[0])
 
 
+def test_a_missing_auditor_comes_with_a_warning():
+    at = open_page("profile")
+    assert "without an auditor" not in text(at)
+    at.selectbox[1].set_value("none").run()
+    assert not at.exception and "without an auditor" in text(at)
+
+
 def test_the_list_can_be_narrowed_to_forced_closings():
     at = open_page("suppliers")
     everything_closed = set(at.dataframe[0].value.uen)

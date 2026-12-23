@@ -18,6 +18,7 @@ Sources: the ACRA register as of 8 February 2020 and 30 November 2026, two older
 | 12 | How companies closed | 92.4% struck off, 3.3% about to be | Closings by a court or by creditors are counted separately |
 | 13 | A looser name rule | 32 more suppliers if the legal form is ignored, with 0.02% of the awarded value | No matching model |
 | 14 | Closings over time | Letter A: 5.88% by January 2021 and 13.12% by December 2021. A constant yearly rate gives 6.86% and 13.07% | A constant rate is close enough to work out what to expect after a first award |
+| 15 | Auditors | 28.45% of the live companies name one in 2020, and 0.01% in 2026 | Another column that only the old register can provide |
 
 ## Is the 2020 register genuine?
 

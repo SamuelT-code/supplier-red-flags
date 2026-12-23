@@ -105,3 +105,11 @@ SELECT
 FROM (SELECT *, date_diff('day', getvariable('then_date'), day) / date_diff('day', getvariable('then_date'), getvariable('now_date')) AS share FROM timing)
 WINDOW w AS (ORDER BY day ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
 ORDER BY day;
+
+-- 15. Live local companies with an auditor on record
+SELECT 'February 2020' AS register, count(*) AS companies, count(auditor) AS with_auditor, round(100.0 * count(auditor) / count(*), 2) AS pct
+FROM reg20 WHERE entity_type = 'Local Company' AND status = 'Live Company'
+UNION ALL
+SELECT 'November 2026', count(*), count(name_of_audit_firm1), round(100.0 * count(name_of_audit_firm1) / count(*), 2)
+FROM read_csv('data/raw/2026-12/*.csv', header = true, all_varchar = true, union_by_name = true, nullstr = 'na')
+WHERE entity_type_description = 'Local Company' AND entity_status_description IN ('Live', 'Live Company');

@@ -17,7 +17,8 @@ ACCENT, GREY, INK, GROUND, LINE = "#1f4bff", "#8b8f9c", "#16130f", "#f7f7fa", "#
 def read():
     out = {name: json.loads((ROOT / f"reports/{file}.json").read_text())
            for name, file in (("test", "test_results"), ("suppliers", "suppliers"), ("facts", "facts"))}
-    return out | {"flags": pd.read_csv(ROOT / "reports/flags.csv").set_index("flag", drop=False)}
+    return out | {"flags": pd.read_csv(ROOT / "reports/flags.csv").set_index("flag", drop=False),
+                  "supplier_flags": pd.read_csv(ROOT / "reports/supplier_flags.csv").set_index(["outcome", "flag"])}
 
 
 def interval(pair, digits=2):
@@ -41,6 +42,9 @@ def results_text(r):
     share, forced_share = ((late[f"{o}_with"] * late.companies + late[f"{o}_without"] * (n - late.companies)) / n for o in ("closed", "forced"))
     c, k = test["closed"]["models"], test["forced"]["models"]
     closed, forced = (sup[o]["groups"]["all"] for o in ("closed", "forced"))
+    won = r["supplier_flags"].loc["closed"]
+    won = {k: (f"{v.hits_with / v.n_with:.1%}", f"{v.hits_without / v.n_without:.1%}") for k, v in won.iterrows()}
+    bare = sup["forced"]["groups"]["no_auditor"]
     small = f.loc[["new", "low_capital", "no_auditor", "shared_address"], "closed_adjusted_ratio"]
     closed_ratio, forced_ratio = f.closed_adjusted_ratio, f.forced_adjusted_ratio
     return f"""Of {n:,} companies that were live in February 2020, {share:.0%} had closed by November 2026.
@@ -50,6 +54,8 @@ def results_text(r):
 **Counting red flags finds the wrong companies.** {facts["struck_off_share"]:.0%} of the closed companies were struck off the register, the usual end for a company that no longer trades. Only {forced_share:.1%} of all companies were wound up by a court or by creditors, and those are the closings a buyer should worry about. For them the number of flags does worse than a coin flip: the AUC is {k["count"]["auc"]:.2f} (95% interval {interval(k["count"]["auc_interval"])}). Companies with almost no capital or no auditor were wound up only half as often as the rest ({forced_ratio["low_capital"]:.2f} and {forced_ratio["no_auditor"]:.2f} times), while companies with secured debt closed less often overall ({debt.closed_with:.0%} against {debt.closed_without:.0%}) but were wound up {debt.forced_adjusted_ratio:.1f} times as often.
 
 **Government suppliers close less often, but fail about as often.** Of {closed["suppliers"]:,} companies that won a tender, {closed["observed"]} closed afterwards, where their profiles predicted {closed["expected"]:.0f}. But {forced_sentence(forced)}.
+
+**For suppliers, other flags matter.** Among them late accounts made no clear difference ({won["overdue"][0]} closed, against {won["overdue"][1]} of the others). Closings were more common among suppliers that were new ({" against ".join(won["new"])}), had almost no capital ({" against ".join(won["low_capital"])}) or had no auditor ({" against ".join(won["no_auditor"])}). Suppliers without an auditor were also wound up more often than similar companies: {bare["observed"]} times, where {bare["expected"]:.0f} were expected (ratio {bare["ratio"]:.1f}, 95% interval {interval((bare["low"], bare["high"]), 1)}). Among all companies a missing auditor points the other way.
 
 ![Share of companies that closed with and without each red flag](docs/flags.png)
 

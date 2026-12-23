@@ -13,6 +13,8 @@ Of 307,517 companies that were live in February 2020, 41% had closed by November
 
 **Government suppliers close less often, but fail about as often.** Of 3,840 companies that won a tender, 78 closed afterwards, where their profiles predicted 512. But they were wound up by a court or creditors about as often as similar companies: 39 times, where 34 were expected (ratio 1.14, 95% interval 0.81 to 1.56).
 
+**For suppliers, other flags matter.** Among them late accounts made no clear difference (2.8% closed, against 1.9% of the others). Closings were more common among suppliers that were new (4.9% against 1.7%), had almost no capital (4.3% against 1.8%) or had no auditor (3.3% against 1.4%). Suppliers without an auditor were also wound up more often than similar companies: 17 times, where 7 were expected (ratio 2.6, 95% interval 1.5 to 4.2). Among all companies a missing auditor points the other way.
+
 ![Share of companies that closed with and without each red flag](docs/flags.png)
 
 A model on the values behind the flags does better than the checklist. These are the scores on 88,835 companies it had not seen:
@@ -30,7 +32,7 @@ data.gov.sg only serves the latest register, so the easy way to build this is to
 
 ## Data
 
-The February 2020 register was the hard part. ACRA has since removed paid-up capital, registered charges and auditors from its public file, and data.gov.sg does not keep old versions. A copy of the 2020 release survives in [a public repository](https://github.com/hesamuel/coy_name_matcher).
+The February 2020 register was the hard part. ACRA has since taken paid-up capital and registered charges out of its public file and leaves the auditor almost always empty, and data.gov.sg does not keep old versions. A copy of the 2020 release survives in [a public repository](https://github.com/hesamuel/coy_name_matcher).
 
 <!-- data:start -->
 - For the letter A the copy of 2020 was compared with an [official file from January 2021](https://web.archive.org/web/20230327020404/https://storage.data.gov.sg/acra-information-on-corporate-entities/resources/acra-information-on-corporate-entities-a-2021-01-15T00-37-18Z.csv) in the Internet Archive. All 135,222 entities found in both have the same type and registration date.

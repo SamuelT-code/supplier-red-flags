@@ -106,3 +106,10 @@
 | 2021-01-15 | 5.88 | 6.86 | 0.09 | 0.1 |
 | 2021-12-13 | 13.12 | 13.07 | 0.23 | 0.21 |
 | 2026-11-30 | 40.37 | 40.37 | 0.75 | 0.75 |
+
+### 15. Live local companies with an auditor on record
+
+| register | companies | with_auditor | pct |
+| --- | --- | --- | --- |
+| February 2020 | 342058 | 97312 | 28.45 |
+| November 2026 | 465397 | 38 | 0.01 |
