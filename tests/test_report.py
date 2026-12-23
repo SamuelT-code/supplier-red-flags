@@ -37,6 +37,12 @@ def test_numbers_stand_in_the_order_of_the_flags_they_belong_to(text):
     assert f"is {f.closed_adjusted_ratio['general_trading']:.2f} and {f.closed_adjusted_ratio['renamed']:.2f}" in text
 
 
+def test_late_accounts_go_with_more_closings_of_both_kinds(text):
+    late = report.read()["flags"].loc["overdue"]
+    assert late.closed_adjusted_ratio_low > 1 and late.forced_adjusted_ratio_low > 1
+    assert f"They were also wound up by a court or creditors {late.forced_adjusted_ratio:.1f} times as often." in text
+
+
 def test_the_flags_named_for_suppliers_are_the_ones_with_a_clear_gap(text):
     t = pd.read_csv(ROOT / "reports/supplier_flags.csv").set_index(["outcome", "flag"])
     clear = t[(t.low_with > t.high_without) | (t.low_without > t.high_with)]
