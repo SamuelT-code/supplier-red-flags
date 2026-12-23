@@ -7,19 +7,21 @@ UNION ALL SELECT 'GeBIZ award lines with a supplier', count(*), count(DISTINCT s
 SELECT count(*) AS rows_in_the_files, count(DISTINCT uen) AS entities, count(*) - count(DISTINCT uen) AS old_rows_dropped
 FROM read_csv('data/raw/2020-02/*.csv', header = true, all_varchar = true, union_by_name = true, nullstr = 'na');
 
--- 3. Is the 2020 copy genuine? Letter A next to the official file of January 2021
+-- 3. Is the 2020 copy genuine? Letter A next to the official files of 2021, in percent of the entities in both
 WITH official AS (
-  SELECT uen, entity_name, TRY_CAST(registration_incorporation_date AS TIMESTAMP)::DATE AS registered,
-         entity_type_description AS entity_type, TRY_CAST(paid_up_capital1_ordinary AS DOUBLE) AS ordinary
-  FROM read_csv('data/raw/2021/acra_a_2021-01-15.csv', header = true, all_varchar = true, nullstr = 'na')
+  SELECT regexp_extract(filename, '\d{4}-\d{2}-\d{2}', 0) AS official_file, uen, entity_name, entity_type_description AS entity_type,
+         TRY_CAST(registration_incorporation_date AS TIMESTAMP)::DATE AS registered, TRY_CAST(paid_up_capital1_ordinary AS DOUBLE) AS ordinary
+  FROM read_csv('data/raw/2021/acra_a_*.csv', header = true, all_varchar = true, union_by_name = true, nullstr = 'na', filename = true)
 )
 SELECT
+  official_file,
   count(*) AS in_both,
   round(100 * avg((o.registered = r.registered)::INT), 2) AS same_registration_date,
   round(100 * avg((o.entity_type = r.entity_type)::INT), 2) AS same_type,
   round(100 * avg((o.entity_name = r.name)::INT), 2) AS same_name,
   round(100 * avg((o.ordinary = r.capital)::INT) FILTER (r.capital IS NOT NULL AND r.entity_type = 'Local Company'), 2) AS same_capital
-FROM official o JOIN reg20 r USING (uen);
+FROM official o JOIN reg20 r USING (uen)
+GROUP BY official_file ORDER BY official_file;
 
 -- 4. Entities of 2020 that are missing from the 2026 register
 SELECT count(*) AS in_2020, count(*) FILTER (uen NOT IN (SELECT uen FROM reg26)) AS missing_in_2026 FROM reg20;
@@ -87,3 +89,19 @@ ORDER BY bands.i;
 -- 12. How the companies closed, in percent of all closings in the study
 SELECT n.status, count(*) AS companies, round(100.0 * count(*) / sum(count(*)) OVER (), 1) AS pct
 FROM companies c JOIN reg26 n USING (uen) WHERE c.closed AND NOT c.explored GROUP BY n.status ORDER BY companies DESC;
+
+-- 13. Supplier names that would also match if the legal form did not count
+WITH a AS (SELECT name_key(supplier_name) AS key, amount FROM awards)
+SELECT count(DISTINCT key) AS names, round(100.0 * sum(amount) / (SELECT sum(amount) FROM awards), 2) AS pct_of_value
+FROM a WHERE key NOT IN (SELECT key FROM links) AND bare_name(key) IN (SELECT bare_name(key) FROM names);
+
+-- 14. Closings over time for letter A, in percent, next to what a constant yearly rate would give
+SELECT
+  day,
+  round(100.0 * closed / companies, 2) AS closed,
+  round(100 * (1 - (1 - last(closed / companies) OVER w) ** share), 2) AS closed_at_a_constant_rate,
+  round(100.0 * forced / companies, 2) AS forced,
+  round(100 * (1 - (1 - last(forced / companies) OVER w) ** share), 2) AS forced_at_a_constant_rate
+FROM (SELECT *, date_diff('day', getvariable('then_date'), day) / date_diff('day', getvariable('then_date'), getvariable('now_date')) AS share FROM timing)
+WINDOW w AS (ORDER BY day ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
+ORDER BY day;

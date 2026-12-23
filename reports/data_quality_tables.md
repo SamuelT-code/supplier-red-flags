@@ -12,11 +12,12 @@
 | --- | --- | --- |
 | 1646441 | 1642845 | 3596 |
 
-### 3. Is the 2020 copy genuine? Letter A next to the official file of January 2021
+### 3. Is the 2020 copy genuine? Letter A next to the official files of 2021, in percent of the entities in both
 
-| in_both | same_registration_date | same_type | same_name | same_capital |
-| --- | --- | --- | --- | --- |
-| 135222 | 100.0 | 100.0 | 99.34 | 96.89 |
+| official_file | in_both | same_registration_date | same_type | same_name | same_capital |
+| --- | --- | --- | --- | --- | --- |
+| 2021-01-15 | 135222 | 100.0 | 100.0 | 99.34 | 96.89 |
+| 2021-12-13 | 135479 | 100.0 | 100.0 | 99.01 | 94.97 |
 
 ### 4. Entities of 2020 that are missing from the 2026 register
 
@@ -91,3 +92,17 @@
 | Dissolved - Compulsory Winding Up | 11 | 0.0 |
 | Dissolved - Simplified Winding Up | 9 | 0.0 |
 | Under Judicial Management | 9 | 0.0 |
+
+### 13. Supplier names that would also match if the legal form did not count
+
+| names | pct_of_value |
+| --- | --- |
+| 32 | 0.02 |
+
+### 14. Closings over time for letter A, in percent, next to what a constant yearly rate would give
+
+| day | closed | closed_at_a_constant_rate | forced | forced_at_a_constant_rate |
+| --- | --- | --- | --- | --- |
+| 2021-01-15 | 5.88 | 6.86 | 0.09 | 0.1 |
+| 2021-12-13 | 13.12 | 13.07 | 0.23 | 0.21 |
+| 2026-11-30 | 40.37 | 40.37 | 0.75 | 0.75 |
