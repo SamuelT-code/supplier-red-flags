@@ -7,7 +7,7 @@ import streamlit as st
 from model import features, load, predict
 from view import PROFILE, ROOT, in_100, moves
 
-OVERDUE = {-174: "Not overdue", 60: "Up to 3 months late", 200: "3 to 12 months late", 700: "More than a year late"}
+OVERDUE = {-183: "Not overdue", 60: "Up to 3 months late", 200: "3 to 12 months late", 700: "More than a year late"}
 AUDITORS = {"none": "None", "other": "Yes, not a Big 4 firm", "Big 4": "Yes, a Big 4 firm"}
 OUTCOMES = {"closed": "Any closing", "forced": "Closed by a court or creditors"}
 
@@ -54,7 +54,7 @@ with right:
         box.metric(OUTCOMES[o], in_100(chance[o]))
         box.caption(f"Average company: {in_100(results[o]['share'])}")
     closed, forced = (suppliers[o]["groups"]["all"] for o in OUTCOMES)
-    st.markdown(f"These are the shares of similar companies, live in February 2020, that had closed by November 2026. If the company has already "
+    st.markdown(f"These are the shares of similar companies that closed within about seven years, from 2019-20 to November 2026. If the company has already "
                 f"won a government tender, the first number is far too high: {closed['observed']} suppliers closed where their profiles predicted "
                 f"{closed['expected']:.0f}. The second held up: {forced['observed']} against {forced['expected']:.0f}.")
     bare = suppliers["forced"]["groups"]["no_auditor"]

@@ -18,7 +18,7 @@ v = flag_view(group, outcome)
 line = headline(v, outcome)
 st.subheader(line)
 if group == "all":
-    st.markdown(f"{v.total[0]:,} companies that were live in February 2020, by what the register said about them then. "
+    st.markdown(f"{v.total[0]:,} companies that were live in the old register (August 2019 to February 2020), by what it said about them then. "
                 "The share is how many had closed by November 2026.")
 else:
     st.markdown(f"{v.n_with[0] + v.n_without[0]:,} companies that won a tender between April 2021 and March 2026. "

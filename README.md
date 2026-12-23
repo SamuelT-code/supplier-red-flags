@@ -1,44 +1,50 @@
 # Supplier red flags
 
-Before signing with a supplier, procurement and risk teams look for warning signs in the company register: a new company, almost no paid-up capital, accounts filed late. This project checks which of those signs were followed by the company closing, by comparing Singapore's register of February 2020 with the one of November 2026.
+Before signing with a supplier, procurement and risk teams look for warning signs in the company register: a new company, almost no paid-up capital, accounts filed late. This project checks which of those signs were followed by the company closing, by comparing an old copy of Singapore's register (August 2019 to February 2020) with the one of November 2026.
 
 ## Results
 
 <!-- results:start -->
-Of 307,517 companies that were live in February 2020, 41% had closed by November 2026.
+Of 307,517 companies that were live in the old register, 41% had closed by November 2026.
 
-**Overdue accounts are the flag to check first.** 64% of the companies whose accounts were more than 30 days late closed, against 35% of the others. They were also wound up by a court or creditors 1.5 times as often. Companies that were new, had almost no capital, had no auditor or shared their address with many others also closed more often, but only about 1.2 times as often once the other flags, age and industry are held equal. For general wholesalers and renamed companies the same number is 1.05 and 0.98, so those two flags hardly matter for closings in general.
+**For closings of any kind, look at overdue accounts.** 71% of the companies whose accounts were more than 30 days late closed, against 35% of the others. With the other flags, age and industry held equal they still closed 1.9 times as often, and no other flag gets past 1.2. That includes having fewer than two officers, which looks almost as bad at first (66% against 39%).
 
-**Counting red flags finds the wrong companies.** 96% of the closed companies were struck off the register, the usual end for a company that no longer trades. Only 0.8% of all companies were wound up by a court or by creditors, and those are the closings a buyer should worry about. For them the number of flags does worse than a coin flip: the AUC is 0.42 (95% interval 0.40 to 0.44). Companies with almost no capital or no auditor were wound up only half as often as the rest (0.49 and 0.46 times), while companies with secured debt closed less often overall (21% against 45%) but were wound up 2.2 times as often.
+**For the closings that hurt a buyer, look at secured debt.** 96% of the closed companies were struck off the register, the usual end for a company that no longer trades. Only 0.8% of all companies were wound up by a court or by creditors. Everything else held equal, companies with secured debt were wound up 2.3 times as often. Overdue accounts (1.4 times), an earlier name (1.4) and being new (1.2) point the same way. Companies with almost no capital (0.49) or no auditor (0.48) were wound up only half as often.
 
-**Government suppliers close less often, but fail about as often.** Of 3,840 companies that won a tender, 78 closed afterwards, where their profiles predicted 512. But they were wound up by a court or creditors about as often as similar companies: 39 times, where 34 were expected (ratio 1.14, 95% interval 0.81 to 1.56).
+**Counting red flags finds the wrong companies.** For forced closings the number of flags does worse than a coin flip. Its AUC is 0.41 (95% interval 0.39 to 0.44).
 
-**For suppliers, other flags matter.** Among them late accounts made no clear difference (2.8% closed, against 1.9% of the others). Closings were more common among suppliers that were new (4.9% against 1.7%), had almost no capital (4.3% against 1.8%) or had no auditor (3.3% against 1.4%). Suppliers without an auditor were also wound up more often than similar companies: 17 times, where 7 were expected (ratio 2.6, 95% interval 1.5 to 4.2). Among all companies a missing auditor points the other way.
+**Government suppliers close less often, but are wound up about as often.** Of 3,845 companies that won a tender, 77 closed afterwards, where their profiles predicted 495. But they were wound up by a court or creditors about as often as similar companies: 39 times, where 34 were expected (ratio 1.15, 95% interval 0.82 to 1.57).
+
+**For suppliers, a missing auditor is the flag to ask about.** 17 suppliers without an auditor were wound up, where 7 were expected (ratio 2.5, 95% interval 1.5 to 4.0). Among all companies a missing auditor points the other way. Closings of any kind were more common among suppliers that were new (4.5% against 1.7%), had almost no capital (4.0% against 1.8%) or had no auditor (3.3% against 1.4%). Fewer than two officers shows up too, but only 42 suppliers had that.
 
 ![Share of companies that closed with and without each red flag](docs/flags.png)
 
-A model on the values behind the flags does better than the checklist. These are the scores on 88,835 companies it had not seen:
+The dots are plain shares. The ratios in the text hold the other flags, age and industry equal, so the two can differ, as they do for new companies.
+
+A model on the values behind the flags does better than the checklist. These are the scores on 88,833 companies it had not seen:
 
 | Ranking by | AUC, any closing | AUC, wound up by a court or creditors | Of those, found in the top 10% |
 | --- | --- | --- | --- |
-| Number of red flags | 0.64 | 0.42 | 5% |
-| Logistic regression on the nine flags | 0.70 | 0.67 | 27% |
-| Boosted trees on the underlying values | **0.74** (0.73 to 0.74) | **0.75** (0.73 to 0.77) | **39%** |
+| Number of red flags | 0.64 | 0.41 | 5% |
+| Logistic regression on the nine flags | 0.71 | 0.67 | 27% |
+| Boosted trees on the underlying values | **0.74** (0.73 to 0.74) | **0.75** (0.73 to 0.77) | **40%** |
+
+Among the suppliers the trees reach 0.61 for any closing (0.55 to 0.68) and 0.71 for forced ones (0.62 to 0.79).
 
 ### The score that was too good
 
-data.gov.sg only serves the latest register, so the easy way to build this is to download it once and predict who is no longer live. The same trees then reach an AUC of 0.97. That score is an illusion, because today's values were recorded after the companies closed. The number of officers shows it best. In 2020 a live company older than ten years had 4.0 on average, in 2026 it has 10.6: the column now seems to count everyone who ever held a post, so companies that survive collect more names. With the 2020 values of the same columns the AUC is 0.72.
+data.gov.sg only serves the latest register, so the easy way to build this is to download it once and predict who is no longer live. The same trees then reach an AUC of 0.96. That score is an illusion, because today's values were recorded after the companies closed. One column is enough: a closed company stops filing, so the due date of its next accounts stays in the past. In the 2026 register that date is more than a year old for 91% of the closed companies and 7% of the live ones. With the old register and only the due date taken from 2026, the AUC is already 0.96. With the old values of the same columns it is 0.72.
 <!-- results:end -->
 
 ## Data
 
-The February 2020 register was the hard part. ACRA has since taken paid-up capital and registered charges out of its public file and leaves the auditor almost always empty, and data.gov.sg does not keep old versions. A copy of the 2020 release survives in [a public repository](https://github.com/hesamuel/coy_name_matcher).
+The old register was the hard part. ACRA has since taken paid-up capital and registered charges out of its public file and leaves the auditor almost always empty, and data.gov.sg does not keep old versions. A copy from February 2020 survives in [a public repository](https://github.com/hesamuel/coy_name_matcher). Its files are not equally old: nine of the 27 end in August or September 2019, so every company is measured on the date of its own file.
 
 <!-- data:start -->
-- For the letter A the copy of 2020 was compared with an [official file from January 2021](https://web.archive.org/web/20230327020404/https://storage.data.gov.sg/acra-information-on-corporate-entities/resources/acra-information-on-corporate-entities-a-2021-01-15T00-37-18Z.csv) in the Internet Archive. All 135,222 entities found in both have the same type and registration date.
-- The register of 8 February 2020 has 1,642,845 entities and the one of 30 November 2026 has 2,138,423. None of the 2020 entities is missing in 2026, so no closed company has dropped out of sight.
+- For the letter A the copy was compared with an [official file from January 2021](https://web.archive.org/web/20230327020404/https://storage.data.gov.sg/acra-information-on-corporate-entities/resources/acra-information-on-corporate-entities-a-2021-01-15T00-37-18Z.csv) in the Internet Archive. All 135,222 entities found in both have the same type and registration date.
+- The old register has 1,642,845 entities and the one of 30 November 2026 has 2,138,423. None of the old ones is missing in 2026, so no closed company has dropped out of sight.
 - GeBIZ names its suppliers but gives no ID. Exact names, current or former, link 5,151 of 6,144 supplier names to the register and cover 95% of the awarded value. The others are mostly foreign companies and people. A matching model was planned for this step and dropped: even a rule that ignores the legal form finds only 32 more names, with 0.02% of the value.
-- A wrong link would sometimes point to a company that was registered after it won. For a company picked at random that happens 21% of the time. Among the 5,071 links with a single candidate it never happens, so at most about 0.3% of them can be wrong.
+- A wrong link would sometimes point to a company that was registered after it won. For a company picked at random that happens 21% of the time. Among the 5,071 names that fit one company it never happens, so at most about 0.3% of them can be wrong. The 80 names that fit several go to a company that was live in the old register, and the same spelling comes first.
 <!-- data:end -->
 
 The checks behind these numbers are in [reports/data_quality.md](reports/data_quality.md).
@@ -46,8 +52,8 @@ The checks behind these numbers are in [reports/data_quality.md](reports/data_qu
 ## Method
 
 - The questions, the nine flags and the rules for choosing a model are in [docs/analysis_plan.md](docs/analysis_plan.md). It was committed before any flag was compared with an outcome, and it says what was added or redone later. Companies whose name starts with A were used to set the thresholds and are left out of every result.
-- All flags and model inputs are from February 2020, before the first tender in the data (April 2021).
-- 30% of the companies are kept for testing. Companies at the same address stay on the same side, and intervals resample whole addresses, because related companies often share one.
+- All flags and model inputs are from the old register, before the first tender in the data (April 2021).
+- 30% of the companies are kept for testing. Companies at the same unit stay on the same side, and intervals resample whole units, because related companies often share one.
 - The expected number of closings among suppliers comes from a model trained on companies that never won a tender. It turns the chance over the whole period into the chance after the first award with a constant yearly rate. The closings seen in January and December 2021 were close to that rate, and using them instead changes neither conclusion.
 
 ## What this cannot show
@@ -55,10 +61,11 @@ The checks behind these numbers are in [reports/data_quality.md](reports/data_qu
 <!-- limits:start -->
 - A closing is not wrongdoing, and many are voluntary. That is why the app shows only register facts for named suppliers, and scores only for a profile you type in.
 - The register has no closing dates, so a supplier may have closed long after its contract ended.
-- The supplier results rest on 78 closings, 39 of them forced. For forced closings the interval runs from 0.8 to 1.6 times the expected number, so a moderate difference in either direction is still possible.
-- A company that wins a tender is trading, and many in the register are not. That is the likely reason for the gap between 78 and 512. It does not show that tenders keep companies alive.
+- The supplier results rest on 77 closings, 39 of them forced. For forced closings the interval runs from 0.8 to 1.6 times the expected number, so a moderate difference in either direction is still possible.
+- The result about auditors is the clearest of 20 comparisons among suppliers. Corrected for that many, p is 0.03. It rests on 17 companies and should be checked again with newer data.
+- A company that wins a tender is trading, and many in the register are not. That is the likely reason for the gap between 77 and 495, and it may also make the 34 too low, because a company that does not trade has few creditors. It does not show that tenders keep companies alive.
 - The period includes COVID-19, so the rates may not hold for the next seven years.
-- The best model needs capital, charges and the auditor, which the public file no longer has. Without them its AUC for forced closings drops from 0.75 to 0.68.
+- The best model needs capital, charges and the auditor, which the public file no longer gives. Without them its AUC for forced closings drops from 0.75 to 0.69.
 <!-- limits:end -->
 
 ## Running it

@@ -7,6 +7,7 @@ import pandas as pd
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from scipy.stats import poisson
 
 from view import SHORT, flag_view
 
@@ -25,11 +26,6 @@ def interval(pair, digits=2):
     return f"{pair[0]:.{digits}f} to {pair[1]:.{digits}f}"
 
 
-def times(low, high):
-    low, high = f"{low:.1f}", f"{high:.1f}"
-    return f"about {low} times" if low == high else f"{low} to {high} times"
-
-
 def forced_sentence(g):
     how = "about as often as" if g["low"] < 1 < g["high"] else "more often than" if g["ratio"] > 1 else "less often than"
     return (f"they were wound up by a court or creditors {how} similar companies: {g['observed']} times, where {g['expected']:.0f} were expected "
@@ -38,26 +34,28 @@ def forced_sentence(g):
 
 def results_text(r):
     f, test, sup, facts = r["flags"], r["test"], r["suppliers"], r["facts"]
-    n, late, debt = f.total.iloc[0], f.loc["overdue"], f.loc["secured_debt"]
+    n, late, one = f.total.iloc[0], f.loc["overdue"], f.loc["one_officer"]
     share, forced_share = ((late[f"{o}_with"] * late.companies + late[f"{o}_without"] * (n - late.companies)) / n for o in ("closed", "forced"))
     c, k = test["closed"]["models"], test["forced"]["models"]
     closed, forced = (sup[o]["groups"]["all"] for o in ("closed", "forced"))
-    won = r["supplier_flags"].loc["closed"]
-    won = {k: (f"{v.hits_with / v.n_with:.1%}", f"{v.hits_without / v.n_without:.1%}") for k, v in won.iterrows()}
-    bare = sup["forced"]["groups"]["no_auditor"]
-    small = f.loc[["new", "low_capital", "no_auditor", "shared_address"], "closed_adjusted_ratio"]
-    closed_ratio, forced_ratio = f.closed_adjusted_ratio, f.forced_adjusted_ratio
-    return f"""Of {n:,} companies that were live in February 2020, {share:.0%} had closed by November 2026.
+    any_ratio, ratio = f.closed_adjusted_ratio, f.forced_adjusted_ratio
+    won = {k: (int(v.n_with), f"{v.hits_with / v.n_with:.1%} against {v.hits_without / v.n_without:.1%}") for k, v in r["supplier_flags"].loc["closed"].iterrows()}
+    bare, ranking = sup["forced"]["groups"]["no_auditor"], {o: sup[o]["ranking"]["boosting"]["auc"] for o in ("closed", "forced")}
+    return f"""Of {n:,} companies that were live in the old register, {share:.0%} had closed by November 2026.
 
-**Overdue accounts are the flag to check first.** {late.closed_with:.0%} of the companies whose accounts were more than 30 days late closed, against {late.closed_without:.0%} of the others. They were also wound up by a court or creditors {forced_ratio["overdue"]:.1f} times as often. Companies that were new, had almost no capital, had no auditor or shared their address with many others also closed more often, but only {times(small.min(), small.max())} as often once the other flags, age and industry are held equal. For general wholesalers and renamed companies the same number is {closed_ratio["general_trading"]:.2f} and {closed_ratio["renamed"]:.2f}, so those two flags hardly matter for closings in general.
+**For closings of any kind, look at overdue accounts.** {late.closed_with:.0%} of the companies whose accounts were more than 30 days late closed, against {late.closed_without:.0%} of the others. With the other flags, age and industry held equal they still closed {any_ratio["overdue"]:.1f} times as often, and no other flag gets past {any_ratio.drop("overdue").max():.1f}. That includes having fewer than two officers, which looks almost as bad at first ({one.closed_with:.0%} against {one.closed_without:.0%}).
 
-**Counting red flags finds the wrong companies.** {facts["struck_off_share"]:.0%} of the closed companies were struck off the register, the usual end for a company that no longer trades. Only {forced_share:.1%} of all companies were wound up by a court or by creditors, and those are the closings a buyer should worry about. For them the number of flags does worse than a coin flip: the AUC is {k["count"]["auc"]:.2f} (95% interval {interval(k["count"]["auc_interval"])}). Companies with almost no capital or no auditor were wound up only half as often as the rest ({forced_ratio["low_capital"]:.2f} and {forced_ratio["no_auditor"]:.2f} times), while companies with secured debt closed less often overall ({debt.closed_with:.0%} against {debt.closed_without:.0%}) but were wound up {debt.forced_adjusted_ratio:.1f} times as often.
+**For the closings that hurt a buyer, look at secured debt.** {facts["struck_off_share"]:.0%} of the closed companies were struck off the register, the usual end for a company that no longer trades. Only {forced_share:.1%} of all companies were wound up by a court or by creditors. Everything else held equal, companies with secured debt were wound up {ratio["secured_debt"]:.1f} times as often. Overdue accounts ({ratio["overdue"]:.1f} times), an earlier name ({ratio["renamed"]:.1f}) and being new ({ratio["new"]:.1f}) point the same way. Companies with almost no capital ({ratio["low_capital"]:.2f}) or no auditor ({ratio["no_auditor"]:.2f}) were wound up only half as often.
 
-**Government suppliers close less often, but fail about as often.** Of {closed["suppliers"]:,} companies that won a tender, {closed["observed"]} closed afterwards, where their profiles predicted {closed["expected"]:.0f}. But {forced_sentence(forced)}.
+**Counting red flags finds the wrong companies.** For forced closings the number of flags does worse than a coin flip. Its AUC is {k["count"]["auc"]:.2f} (95% interval {interval(k["count"]["auc_interval"])}).
 
-**For suppliers, other flags matter.** Among them late accounts made no clear difference ({won["overdue"][0]} closed, against {won["overdue"][1]} of the others). Closings were more common among suppliers that were new ({" against ".join(won["new"])}), had almost no capital ({" against ".join(won["low_capital"])}) or had no auditor ({" against ".join(won["no_auditor"])}). Suppliers without an auditor were also wound up more often than similar companies: {bare["observed"]} times, where {bare["expected"]:.0f} were expected (ratio {bare["ratio"]:.1f}, 95% interval {interval((bare["low"], bare["high"]), 1)}). Among all companies a missing auditor points the other way.
+**Government suppliers close less often, but are wound up about as often.** Of {closed["suppliers"]:,} companies that won a tender, {closed["observed"]} closed afterwards, where their profiles predicted {closed["expected"]:.0f}. But {forced_sentence(forced)}.
+
+**For suppliers, a missing auditor is the flag to ask about.** {bare["observed"]} suppliers without an auditor were wound up, where {bare["expected"]:.0f} were expected (ratio {bare["ratio"]:.1f}, 95% interval {interval((bare["low"], bare["high"]), 1)}). Among all companies a missing auditor points the other way. Closings of any kind were more common among suppliers that were new ({won["new"][1]}), had almost no capital ({won["low_capital"][1]}) or had no auditor ({won["no_auditor"][1]}). Fewer than two officers shows up too, but only {won["one_officer"][0]} suppliers had that.
 
 ![Share of companies that closed with and without each red flag](docs/flags.png)
+
+The dots are plain shares. The ratios in the text hold the other flags, age and industry equal, so the two can differ, as they do for new companies.
 
 A model on the values behind the flags does better than the checklist. These are the scores on {test["closed"]["companies"]:,} companies it had not seen:
 
@@ -67,20 +65,26 @@ A model on the values behind the flags does better than the checklist. These are
 | Logistic regression on the nine flags | {c["logistic"]["auc"]:.2f} | {k["logistic"]["auc"]:.2f} | {k["logistic"]["found_in_top_10"]:.0%} |
 | Boosted trees on the underlying values | **{c["boosting"]["auc"]:.2f}** ({interval(c["boosting"]["auc_interval"])}) | **{k["boosting"]["auc"]:.2f}** ({interval(k["boosting"]["auc_interval"])}) | **{k["boosting"]["found_in_top_10"]:.0%}** |
 
+Among the suppliers the trees reach {ranking["closed"]["value"]:.2f} for any closing ({interval(ranking["closed"]["interval"])}) and {ranking["forced"]["value"]:.2f} for forced ones ({interval(ranking["forced"]["interval"])}).
+
 ### The score that was too good
 
-data.gov.sg only serves the latest register, so the easy way to build this is to download it once and predict who is no longer live. The same trees then reach an AUC of {c["one download"]["auc"]:.2f}. That score is an illusion, because today's values were recorded after the companies closed. The number of officers shows it best. In 2020 a live company older than ten years had {facts["officers_over_10_years_2020"]:.1f} on average, in 2026 it has {facts["officers_over_10_years_2026"]:.1f}: the column now seems to count everyone who ever held a post, so companies that survive collect more names. With the 2020 values of the same columns the AUC is {c["published columns"]["auc"]:.2f}."""
+data.gov.sg only serves the latest register, so the easy way to build this is to download it once and predict who is no longer live. The same trees then reach an AUC of {c["one download"]["auc"]:.2f}. That score is an illusion, because today's values were recorded after the companies closed. One column is enough: a closed company stops filing, so the due date of its next accounts stays in the past. In the 2026 register that date is more than a year old for {facts["year_late_closed"]:.0%} of the closed companies and {facts["year_late_live"]:.0%} of the live ones. With the old register and only the due date taken from 2026, the AUC is already {c["due date only"]["auc"]:.2f}. With the old values of the same columns it is {c["published columns"]["auc"]:.2f}."""
 
 
 def limits_text(r):
     closed, forced = (r["suppliers"][o]["groups"]["all"] for o in ("closed", "forced"))
+    bare, tried = r["suppliers"]["forced"]["groups"]["no_auditor"], len(r["supplier_flags"])
+    # Bonferroni, two-sided
+    p = min(1, 2 * tried * poisson.sf(bare["observed"] - 1, bare["expected"]))
     best, public = (r["test"]["forced"]["models"][k]["auc"] for k in ("boosting", "published columns"))
     return f"""- A closing is not wrongdoing, and many are voluntary. That is why the app shows only register facts for named suppliers, and scores only for a profile you type in.
 - The register has no closing dates, so a supplier may have closed long after its contract ended.
 - The supplier results rest on {closed["observed"]} closings, {forced["observed"]} of them forced. For forced closings the interval runs from {forced["low"]:.1f} to {forced["high"]:.1f} times the expected number, so a moderate difference in either direction is still possible.
-- A company that wins a tender is trading, and many in the register are not. That is the likely reason for the gap between {closed["observed"]} and {closed["expected"]:.0f}. It does not show that tenders keep companies alive.
+- The result about auditors is the clearest of {tried} comparisons among suppliers. Corrected for that many, p is {p:.2f}. It rests on {bare["observed"]} companies and should be checked again with newer data.
+- A company that wins a tender is trading, and many in the register are not. That is the likely reason for the gap between {closed["observed"]} and {closed["expected"]:.0f}, and it may also make the {forced["expected"]:.0f} too low, because a company that does not trade has few creditors. It does not show that tenders keep companies alive.
 - The period includes COVID-19, so the rates may not hold for the next seven years.
-- The best model needs capital, charges and the auditor, which the public file no longer has. Without them its AUC for forced closings drops from {best:.2f} to {public:.2f}."""
+- The best model needs capital, charges and the auditor, which the public file no longer gives. Without them its AUC for forced closings drops from {best:.2f} to {public:.2f}."""
 
 
 def data_text(r):
@@ -88,10 +92,10 @@ def data_text(r):
     # with no impossible link among n, at most 3/n of them would be impossible at 95% confidence
     wrong = 3 / f["single_links"] / f["impossible_by_chance"]
     same = "have the same type and registration date" if f["different_there"] == 0 else f"agree on type and registration date, except {f['different_there']}"
-    return f"""- For the letter A the copy of 2020 was compared with an [official file from January 2021](https://web.archive.org/web/20230327020404/https://storage.data.gov.sg/acra-information-on-corporate-entities/resources/acra-information-on-corporate-entities-a-2021-01-15T00-37-18Z.csv) in the Internet Archive. All {f["in_the_official_file"]:,} entities found in both {same}.
-- The register of 8 February 2020 has {f["entities_2020"]:,} entities and the one of 30 November 2026 has {f["entities_2026"]:,}. None of the 2020 entities is missing in 2026, so no closed company has dropped out of sight.
+    return f"""- For the letter A the copy was compared with an [official file from January 2021](https://web.archive.org/web/20230327020404/https://storage.data.gov.sg/acra-information-on-corporate-entities/resources/acra-information-on-corporate-entities-a-2021-01-15T00-37-18Z.csv) in the Internet Archive. All {f["in_the_official_file"]:,} entities found in both {same}.
+- The old register has {f["entities_2020"]:,} entities and the one of 30 November 2026 has {f["entities_2026"]:,}. {"None" if f["missing_in_2026"] == 0 else f["missing_in_2026"]} of the old ones is missing in 2026, so no closed company has dropped out of sight.
 - GeBIZ names its suppliers but gives no ID. Exact names, current or former, link {f["linked_names"]:,} of {f["supplier_names"]:,} supplier names to the register and cover {f["linked_value"]:.0%} of the awarded value. The others are mostly foreign companies and people. A matching model was planned for this step and dropped: even a rule that ignores the legal form finds only {f["looser_names"]} more names, with {f["looser_value"]:.2%} of the value.
-- A wrong link would sometimes point to a company that was registered after it won. For a company picked at random that happens {f["impossible_by_chance"]:.0%} of the time. Among the {f["single_links"]:,} links with a single candidate it {"never happens" if f["impossible_links"] == 0 else f"happens {f['impossible_links']} times"}, so at most about {wrong:.1%} of them can be wrong."""
+- A wrong link would sometimes point to a company that was registered after it won. For a company picked at random that happens {f["impossible_by_chance"]:.0%} of the time. Among the {f["single_links"]:,} names that fit one company it {"never happens" if f["impossible_links"] == 0 else f"happens {f['impossible_links']} times"}, so at most about {wrong:.1%} of them can be wrong. The {f["linked_names"] - f["single_links"]} names that fit several go to a company that was live in the old register, and the same spelling comes first."""
 
 
 def fill(readme, texts):

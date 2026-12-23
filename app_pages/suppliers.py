@@ -25,7 +25,7 @@ st.title("What happened to government suppliers?")
 line = (f"They closed far less often than their profile suggests, but were wound up by courts and creditors "
         f"{'about as often' if forced['low'] < 1 < forced['high'] else 'more often' if forced['ratio'] > 1 else 'less often'}.")
 st.subheader(line)
-st.markdown(f"{closed['suppliers']:,} companies that were live in February 2020 and have won a tender since April 2021. *Expected* is the number of "
+st.markdown(f"{closed['suppliers']:,} companies that were live in 2019-20 and have won a tender since April 2021. *Expected* is the number of "
             "closings after the first award if they had closed as often as other companies with the same age, capital, filings and industry.")
 
 accent, grey, ink = st.get_option("theme.primaryColor"), "#8b8f9c", st.get_option("theme.textColor")

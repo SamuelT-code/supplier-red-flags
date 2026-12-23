@@ -18,8 +18,8 @@ SHORT = {
     "renamed": "Renamed before",
     "big_award": "Award 10+ times the capital",
 }
-# the median supplier in February 2020
-PROFILE = {"age": 15.0, "capital": 400_000.0, "days_overdue": -174, "officers": 4, "charges": 0, "auditor": "other", "at_address": 2,
+# the median supplier in the old register
+PROFILE = {"age": 14.0, "capital": 400_000.0, "days_overdue": -183, "officers": 4, "charges": 0, "auditor": "other", "at_address": 2,
            "former_names": 0, "division": "46", "company_type": "EXEMPT PRIVATE COMPANY LIMITED BY SHARES", "in_sgd": True}
 QUESTIONS = {"age": "Age", "capital": "Paid-up capital", "days_overdue": "Overdue accounts", "officers": "Officers", "charges": "Secured debt",
              "auditor": "Auditor", "at_address": "Shared address", "former_names": "Earlier names", "division": "Industry"}

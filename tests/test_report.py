@@ -30,32 +30,43 @@ def test_the_sentence_about_forced_closings_follows_the_interval():
     assert "less often" in report.forced_sentence(g | {"ratio": 0.5, "low": 0.3, "high": 0.8})
 
 
-def test_numbers_stand_in_the_order_of_the_flags_they_belong_to(text):
+def test_late_accounts_are_the_flag_for_closings_of_any_kind(text):
+    ratio = report.read()["flags"].closed_adjusted_ratio
+    assert ratio.idxmax() == "overdue"
+    assert f"still closed {ratio['overdue']:.1f} times as often, and no other flag gets past {ratio.drop('overdue').max():.1f}" in text
+
+
+def test_secured_debt_is_the_flag_for_forced_closings(text):
     f = report.read()["flags"]
-    assert f"almost no capital or no auditor were wound up only half as often as the rest " \
-           f"({f.forced_adjusted_ratio['low_capital']:.2f} and {f.forced_adjusted_ratio['no_auditor']:.2f} times)" in text
-    assert f"is {f.closed_adjusted_ratio['general_trading']:.2f} and {f.closed_adjusted_ratio['renamed']:.2f}" in text
-
-
-def test_late_accounts_go_with_more_closings_of_both_kinds(text):
-    late = report.read()["flags"].loc["overdue"]
-    assert late.closed_adjusted_ratio_low > 1 and late.forced_adjusted_ratio_low > 1
-    assert f"They were also wound up by a court or creditors {late.forced_adjusted_ratio:.1f} times as often." in text
+    ratio = f.forced_adjusted_ratio
+    assert ratio.idxmax() == "secured_debt"
+    assert set(f.index[f.forced_adjusted_ratio_low > 1]) == {"secured_debt", "overdue", "renamed", "new"}
+    assert f"companies with secured debt were wound up {ratio['secured_debt']:.1f} times as often" in text
+    assert f"Overdue accounts ({ratio['overdue']:.1f} times), an earlier name ({ratio['renamed']:.1f}) and being new ({ratio['new']:.1f})" in text
+    assert f"almost no capital ({ratio['low_capital']:.2f}) or no auditor ({ratio['no_auditor']:.2f})" in text
 
 
 def test_the_flags_named_for_suppliers_are_the_ones_with_a_clear_gap(text):
     t = pd.read_csv(ROOT / "reports/supplier_flags.csv").set_index(["outcome", "flag"])
     clear = t[(t.low_with > t.high_without) | (t.low_without > t.high_with)]
-    assert set(clear.index) == {("closed", "new"), ("closed", "low_capital"), ("closed", "no_auditor")}
-    for flag, words in (("overdue", "late accounts made no clear difference ({} closed, against {} of the others)"), ("new", "were new ({} against {})"),
-                        ("low_capital", "had almost no capital ({} against {})"), ("no_auditor", "had no auditor ({} against {})")):
+    assert set(clear.index) == {("closed", "new"), ("closed", "low_capital"), ("closed", "no_auditor"), ("closed", "one_officer")}
+    for flag, words in (("new", "were new ({} against {})"), ("low_capital", "had almost no capital ({} against {})"),
+                        ("no_auditor", "had no auditor ({} against {})")):
         r = t.loc[("closed", flag)]
         assert words.format(f"{r.hits_with / r.n_with:.1%}", f"{r.hits_without / r.n_without:.1%}") in text
+    assert f"only {int(t.loc[('closed', 'one_officer')].n_with)} suppliers had that" in text
 
 
-def test_ranges_that_round_to_one_number_are_written_once():
-    assert report.times(1.171, 1.188) == "about 1.2 times"
-    assert report.times(1.04, 1.76) == "1.0 to 1.8 times"
+def test_a_missing_auditor_is_the_one_supplier_flag_for_forced_closings(text):
+    g = report.read()["suppliers"]["forced"]["groups"]
+    assert [k for k, v in g.items() if v["low"] > 1 or v["high"] < 1] == ["no_auditor"]
+    assert f"{g['no_auditor']['observed']} suppliers without an auditor were wound up, where {g['no_auditor']['expected']:.0f} were expected" in text
+
+
+def test_the_column_that_gives_the_outcome_away_is_named_with_its_score(text):
+    m = report.read()["test"]["closed"]["models"]
+    assert m["due date only"]["auc"] > m["one download"]["auc"] - 0.01
+    assert f"only the due date taken from 2026, the AUC is already {m['due date only']['auc']:.2f}" in text
 
 
 def test_readme_holds_the_current_results():
