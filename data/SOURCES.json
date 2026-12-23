@@ -143,6 +143,11 @@
    "sha256": "b780f3e224a2a36879dfb90beee469ede336f4f0f749647ac747ec98ee5ef5d6"
   },
   {
+   "path": "2021/acra_a_2021-12-13.csv",
+   "url": "https://web.archive.org/web/20221210165633id_/https://storage.data.gov.sg/acra-information-on-corporate-entities/resources/acra-information-on-corporate-entities-a-2021-12-13T02-13-17Z.csv",
+   "sha256": "57b2760753930fe5069ed2e120a8f8ef69ddc246b2b162d489af5a8f1bf5a1d2"
+  },
+  {
    "path": "2026-12/acra_a.csv",
    "url": "data.gov.sg:d_8575e84912df3c28995b8e6e0e05205a",
    "sha256": "db7dcbab9598b4559701de7d96ad40503bf942e9201d928f9a7c663200ab1c21"
