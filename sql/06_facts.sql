@@ -12,7 +12,9 @@ officers AS (
     (SELECT avg(officers) FROM reg26 WHERE entity_type = 'Local Company' AND status = 'Live Company'
        AND registered <= getvariable('now_date') - INTERVAL 10 YEAR) AS old_2026
 ),
-lines AS (SELECT a.*, l.uen FROM awards a LEFT JOIN links l ON l.key = name_key(a.supplier_name)),
+lines AS (SELECT a.*, l.uen, name_key(a.supplier_name) AS key FROM awards a LEFT JOIN links l ON l.key = name_key(a.supplier_name)),
+-- what would still be found if the legal form did not count
+looser AS (SELECT key, amount FROM lines WHERE uen IS NULL AND bare_name(key) IN (SELECT bare_name(key) FROM names)),
 official AS (
   -- letter A as ACRA published it in January 2021
   SELECT uen, entity_type_description AS entity_type, TRY_CAST(registration_incorporation_date AS TIMESTAMP)::DATE AS registered
@@ -29,6 +31,8 @@ SELECT
   (SELECT count(*) FROM links) AS linked_names,
   (SELECT avg((uen IS NOT NULL)::INT) FROM lines) AS linked_lines,
   (SELECT (sum(amount) FILTER (uen IS NOT NULL) / sum(amount))::DOUBLE FROM lines) AS linked_value,
+  (SELECT count(DISTINCT key) FROM looser) AS looser_names,
+  (SELECT (sum(amount) / (SELECT sum(amount) FROM lines))::DOUBLE FROM looser) AS looser_value,
   (SELECT count(*) FROM single) AS single_links,
   (SELECT count(*) FROM single WHERE registered > first_award) AS impossible_links,
   (SELECT avg(share) FROM single JOIN chance USING (first_award)) AS impossible_by_chance,

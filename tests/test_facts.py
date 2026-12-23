@@ -22,3 +22,12 @@ def test_facts_count_links_and_what_chance_would_give(build):
     assert (f.single_links, f.impossible_links, f.impossible_by_chance) == (1, 0, 0.5)
     assert f.officers_over_10_years_2020 == pytest.approx(3) and f.officers_over_10_years_2026 == pytest.approx(8)
     assert f.struck_off_share == 1
+
+
+def test_facts_say_what_a_looser_name_rule_would_add(build):
+    now = [{"uen": "1", "entity_name": "ALPHA PTE. LTD."}, {"uen": "2", "entity_name": "BETA & CO PTE. LTD."}]
+    con = build(now, now, [{"tender_no": "T1", "supplier_name": "ALPHA PTE LTD", "awarded_amt": "90"},
+                           {"tender_no": "T2", "supplier_name": "Beta and Co., Inc.", "awarded_amt": "9"},
+                           {"tender_no": "T3", "supplier_name": "SOMEONE ELSE", "awarded_amt": "1"}], between={"2021-01-15": now})
+    f = con.execute(SQL).df().iloc[0]
+    assert (f.linked_names, f.looser_names, f.looser_value) == (1, 1, 0.09)

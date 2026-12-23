@@ -10,6 +10,9 @@ CREATE OR REPLACE MACRO name_key(s) AS
     ' (PRIVATE|PTE) ?(LIMITED|LTD)$', ' PTE LTD'),
     ' LIMITED$', ' LTD');
 
+-- the same key without its legal form
+CREATE OR REPLACE MACRO bare_name(key) AS regexp_replace(key, '( (PTE|LTD|LLP|INC|CO|COMPANY))+$', '');
+
 CREATE OR REPLACE MACRO share_capital(ordinary, preference, others) AS
   coalesce(TRY_CAST(ordinary AS DOUBLE), 0) + coalesce(TRY_CAST(preference AS DOUBLE), 0) + coalesce(TRY_CAST(others AS DOUBLE), 0);
 
