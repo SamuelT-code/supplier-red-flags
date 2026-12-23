@@ -69,9 +69,9 @@ with right:
         note = f"{first.question} moves the chance the most, by {first.text} points."
         y = alt.Y("question:N", sort=m.question.tolist(), title=None, axis=alt.Axis(labelFontSize=14, ticks=False, domain=False, labelLimit=200))
         bars = alt.Chart(m).mark_bar(height=18, cornerRadiusEnd=4).encode(
-            y=y, x=alt.X("points:Q", title="Points, compared with the typical supplier's answer", axis=alt.Axis(tickCount=5, labelFontSize=13)),
+            y=y, x=alt.X("points:Q", title="Percentage points", axis=alt.Axis(tickCount=3, labelFontSize=13)),
             color=alt.Color("side:N", title=None, legend=alt.Legend(orient="top", labelFontSize=14),
                             scale=alt.Scale(domain=["Raises it", "Lowers it"], range=[st.get_option("theme.primaryColor"), "#8b8f9c"])),
             tooltip=[alt.Tooltip("question", title="Answer"), alt.Tooltip("text", title="Points")])
         st.altair_chart(bars.properties(height=alt.Step(34)).configure_view(stroke=None), alt=note, key="moves_chart")
-        st.caption("Each bar puts one answer back to the typical one and leaves the rest. The bars do not add up, because the answers interact.")
+        st.caption("Each bar puts one answer back to the typical supplier's and leaves the rest. The bars do not add up, because the answers interact.")
