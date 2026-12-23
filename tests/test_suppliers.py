@@ -7,18 +7,30 @@ import pytest
 from suppliers import NOW, THEN, chance_after, clock, flag_rates, observed_vs_expected, period_left, winners
 
 
-def test_period_left_runs_from_the_first_award_to_the_second_register():
-    assert period_left(pd.Series([THEN, NOW])).tolist() == [1.0, 0.0]
+def test_period_left_runs_from_the_first_award_to_the_new_register():
+    assert period_left(pd.Series([THEN, NOW]), pd.Series([THEN, THEN])).tolist() == [1.0, 0.0]
     middle = THEN + (NOW - THEN) / 2
-    assert period_left(pd.Series([middle]))[0] == pytest.approx(0.5, abs=1e-3)
+    assert period_left(pd.Series([middle]), pd.Series([THEN]))[0] == pytest.approx(0.5, abs=1e-3)
+
+
+def test_the_period_starts_at_the_date_of_the_company_s_own_file():
+    early = date(2019, 8, 1)
+    award = pd.Series([date(2022, 6, 1)])
+    share = (NOW - award[0]).days / (NOW - early).days
+    assert period_left(award, pd.Series([early]))[0] == pytest.approx(share)
+    # what was seen in 2021 says nothing about 2019, so the average rate fills that gap
+    timing = pd.DataFrame({"day": [THEN + (NOW - THEN) / 4, NOW], "companies": [100, 100], "closed": [40, 64]})
+    after = np.log(0.6) / np.log(0.36) + (1 - np.log(0.6) / np.log(0.36)) * ((award[0] - timing.day[0]) / (NOW - timing.day[0]))
+    before = (THEN - early) / (NOW - THEN)
+    assert period_left(award, pd.Series([early]), *clock(timing, "closed"))[0] == pytest.approx((1 - after) / (1 + before), abs=1e-3)
 
 
 def test_the_clock_can_follow_the_closings_that_were_seen():
     # a quarter of the companies closed in the first half and a quarter of the original in the second
     timing = pd.DataFrame({"day": [THEN + (NOW - THEN) / 2, NOW], "companies": [100, 100], "closed": [25, 50]})
     days, used = clock(timing, "closed")
-    assert used == pytest.approx([0, np.log(0.75) / np.log(0.5), 1])
-    late = period_left(pd.Series([timing.day[0]]), days, used)
+    assert used[1:] == pytest.approx([0, np.log(0.75) / np.log(0.5), 1])
+    late = period_left(pd.Series([timing.day[0]]), pd.Series([THEN]), days, used)
     assert late[0] == pytest.approx(1 - np.log(0.75) / np.log(0.5), abs=1e-3)
     # half of all closings came after that date, so a third of the companies still open then went on to close
     assert chance_after(np.array([0.5]), late)[0] == pytest.approx(1 / 3, abs=1e-3)

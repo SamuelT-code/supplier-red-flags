@@ -19,10 +19,11 @@ WITH supplier_names AS (
   GROUP BY key
 )
 SELECT s.*, n.uen, n.is_current, n.registered, count(*) OVER (PARTITION BY s.key) AS candidates
-FROM supplier_names s JOIN names n USING (key)
--- a name can be used again after a company gives it up, so prefer one that existed at the award
+FROM supplier_names s JOIN names n USING (key) JOIN reg26 r ON r.uen = n.uen LEFT JOIN reg20 o ON o.uen = n.uen
+-- a few names fit several companies: take one that existed at the award, had not closed before it and is spelled the same
 QUALIFY row_number() OVER (
-  PARTITION BY s.key ORDER BY (n.registered <= s.first_award) DESC NULLS LAST, n.is_current DESC, n.registered DESC
+  PARTITION BY s.key ORDER BY (n.registered <= s.first_award) DESC NULLS LAST, coalesce(o.status IN ('Live Company', 'Live'), true) DESC,
+    (r.name = s.supplier_name) DESC, n.is_current DESC, n.registered DESC, n.uen
 ) = 1;
 
 -- one row per company that won something

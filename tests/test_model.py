@@ -37,6 +37,9 @@ def test_versions_use_the_columns_they_claim():
     assert not {"capital", "charges", "auditor", "in_sgd"} & set(published.columns)
     assert list(published.columns) == list(download.columns)
     assert (published.officers == d.officers).all() and (download.officers == d.officers_now).all()
+    due = features(d, "due date only")
+    assert (due.days_overdue == d.days_overdue_now).all()
+    assert due.drop(columns="days_overdue").equals(published.drop(columns="days_overdue"))
 
 
 def test_boosting_learns_and_copes_with_an_unknown_industry():
@@ -73,7 +76,7 @@ def test_evaluation_only_uses_test_companies():
     d = companies()
     r = evaluate(d, {"settings": {**GRIDS["closed"][0], "max_iter": 20}, "main": "boosting"}, "closed", reps=20)
     assert r["companies"] == split(d)[1].sum()
-    assert set(r["models"]) == {"count", "logistic", "boosting", "published columns", "one download"}
+    assert set(r["models"]) == {"count", "logistic", "boosting", "published columns", "one download", "due date only"}
     m = r["models"]["boosting"]
     assert m["auc_interval"][0] < m["auc"] < m["auc_interval"][1] and m["auc"] > 0.7
 

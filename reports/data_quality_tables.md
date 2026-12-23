@@ -2,7 +2,7 @@
 
 | source | rows | entities | last_registration |
 | --- | --- | --- | --- |
-| Register, February 2020 | 1642845 | 1642845 | 2020-02-08 |
+| Old register | 1642845 | 1642845 | 2020-02-08 |
 | Register, November 2026 | 2138423 | 2138423 | 2026-11-30 |
 | GeBIZ award lines with a supplier | 17825 | 6151 |  |
 
@@ -29,7 +29,7 @@
 
 | live_companies_2020 | starting_with_a | suppliers | no_share_capital | capital_not_in_sgd |
 | --- | --- | --- | --- | --- |
-| 342058 | 33370 | 4314 | 4700 | 22681 |
+| 342058 | 33370 | 4319 | 4700 | 25014 |
 
 ### 6. Supplier names linked to the register
 
@@ -61,11 +61,11 @@
 
 | new | low_capital | overdue | one_officer | secured_debt | no_auditor | shared_address | general_trading | renamed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 31.0 | 37.0 | 21.2 | 6.5 | 15.0 | 71.6 | 26.3 | 12.3 | 14.6 |
+| 32.6 | 37.0 | 15.9 | 6.5 | 15.0 | 71.6 | 26.3 | 12.3 | 14.6 |
 
 ### 11. Officers per live company, by age: the 2026 column keeps growing, so it no longer counts current officers only
 
-| age | february_2020 | november_2026 |
+| age | old_register | november_2026 |
 | --- | --- | --- |
 | under 1 year | 2.9 | 3.1 |
 | 1 to 3 years | 3.0 | 4.1 |
@@ -103,13 +103,29 @@
 
 | day | closed | closed_at_a_constant_rate | forced | forced_at_a_constant_rate |
 | --- | --- | --- | --- | --- |
-| 2021-01-15 | 5.88 | 6.86 | 0.09 | 0.1 |
+| 2021-01-15 | 5.88 | 6.86 | 0.09 | 0.11 |
 | 2021-12-13 | 13.12 | 13.07 | 0.23 | 0.21 |
-| 2026-11-30 | 40.37 | 40.37 | 0.75 | 0.75 |
+| 2026-11-30 | 40.37 | 40.37 | 0.78 | 0.78 |
 
 ### 15. Live local companies with an auditor on record
 
 | register | companies | with_auditor | pct |
 | --- | --- | --- | --- |
-| February 2020 | 342058 | 97312 | 28.45 |
+| Old | 342058 | 97312 | 28.45 |
 | November 2026 | 465397 | 38 | 0.01 |
+
+### 16. The files of the old register, by their last registration
+
+| last_registration | files | rows |
+| --- | --- | --- |
+| 2019-08-01 | B C E G O Q S | 536127 |
+| 2019-09-01 | P W | 123379 |
+| 2020-02-06 | X | 8912 |
+| 2020-02-07 | D J N U | 176565 |
+| 2020-02-08 | A F H I K L M OTHERS R T V Y Z | 801458 |
+
+### 17. Links that cannot be right, because the company had already closed in the old register
+
+| links_with_one_candidate | impossible | pct_closed_among_all |
+| --- | --- | --- |
+| 4262 | 0 | 49.7 |

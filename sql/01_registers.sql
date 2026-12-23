@@ -1,4 +1,4 @@
--- the date of the last registration in each file
+-- the last registration in the newest files of each register
 SET VARIABLE then_date = DATE '2020-02-08';
 SET VARIABLE now_date = DATE '2026-11-30';
 
@@ -22,16 +22,19 @@ SELECT
   entity_name AS name,
   entity_type_description AS entity_type,
   company_type_description AS company_type,
+  -- the old copy holds files of different months, so each one is dated by its own last registration
+  max(TRY_CAST(registration_incorporation_date AS TIMESTAMP)::DATE) OVER (PARTITION BY filename) AS as_of,
   entity_status_description AS status,
   TRY_CAST(registration_incorporation_date AS TIMESTAMP)::DATE AS registered,
   TRY_CAST(account_due_date AS TIMESTAMP)::DATE AS accounts_due,
   TRY_CAST(no_of_officers AS INT) AS officers,
   TRY_CAST(no_of_charges AS INT) AS charges,
   primary_ssic_code AS ssic,
-  paid_up_capital1_currency AS currency,
-  CASE WHEN paid_up_capital1_ordinary IS NOT NULL THEN greatest(
-    share_capital(paid_up_capital1_ordinary, paid_up_capital1_preference, paid_up_capital1_others),
-    share_capital(paid_up_capital2_ordinary, paid_up_capital2_preference, paid_up_capital2_others)) END AS capital,
+  -- some companies have capital in two currencies, the larger one counts
+  share_capital(paid_up_capital1_ordinary, paid_up_capital1_preference, paid_up_capital1_others) AS capital1,
+  share_capital(paid_up_capital2_ordinary, paid_up_capital2_preference, paid_up_capital2_others) AS capital2,
+  CASE WHEN capital2 > capital1 THEN paid_up_capital2_currency ELSE paid_up_capital1_currency END AS currency,
+  CASE WHEN paid_up_capital1_ordinary IS NOT NULL THEN greatest(capital1, capital2) END AS capital,
   name_of_audit_firm1 AS auditor,
   postal_code, level_no, unit_no,
   list_filter([
@@ -39,7 +42,7 @@ SELECT
     former_entity_name6, former_entity_name7, former_entity_name8, former_entity_name9, former_entity_name10,
     former_entity_name11, former_entity_name12, former_entity_name13, former_entity_name14, former_entity_name15
   ], lambda x: x IS NOT NULL) AS former_names
-FROM read_csv('data/raw/2020-02/*.csv', header = true, all_varchar = true, union_by_name = true, nullstr = 'na')
+FROM read_csv('data/raw/2020-02/*.csv', header = true, all_varchar = true, union_by_name = true, nullstr = 'na', filename = true)
 -- a renamed company can leave an old row behind in the file of its old letter
 QUALIFY row_number() OVER (PARTITION BY uen ORDER BY len(former_names) DESC, accounts_due DESC NULLS LAST, name) = 1;
 

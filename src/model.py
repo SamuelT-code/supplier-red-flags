@@ -23,6 +23,8 @@ from metrics import calibration, intervals, measures
 NUMBERS = ["age", "capital", "charges", "officers", "days_overdue", "at_address", "former_names"]
 KINDS = ["auditor", "division", "company_type", "in_sgd"]
 NO_LONGER_PUBLISHED = ["capital", "charges", "auditor", "in_sgd"]
+# today's values of the same companies: all that a single copy of the register has, and the one that gives the outcome away
+TODAY = {"one download": ["officers", "days_overdue", "at_address", "division", "former_names"], "due date only": ["days_overdue"]}
 GRIDS = {
     "closed": [{"max_leaf_nodes": leaves, "learning_rate": rate, "max_iter": 200, "min_samples_leaf": 50}
                for leaves in (15, 63) for rate in (0.05, 0.1)],
@@ -41,9 +43,7 @@ def split(d):
 
 
 def features(d, version="full"):
-    if version == "one download":
-        # today's values of the same companies, which is all a single copy of the register has
-        d = d.assign(**{c: d[f"{c}_now"] for c in ("officers", "days_overdue", "at_address", "division", "former_names")})
+    d = d.assign(**{c: d[f"{c}_now"] for c in TODAY.get(version, [])})
     X = d[NUMBERS + KINDS].astype({c: str for c in KINDS}).astype({c: "category" for c in KINDS})
     return X if version == "full" else X.drop(columns=NO_LONGER_PUBLISHED)
 
@@ -93,7 +93,7 @@ def scores_for(train, new, outcome, settings):
     """Score of every model for the companies in `new`, trained on `train`."""
     F, G, y = flag_table(train), flag_table(new), train[outcome]
     out = {"count": G.sum(axis=1).to_numpy(float), "logistic": predict(fit_logistic(F, y), G)}
-    for name, version in (("boosting", "full"), ("published columns", "published"), ("one download", "one download")):
+    for name, version in (("boosting", "full"), ("published columns", "published"), *((v, v) for v in TODAY)):
         out[name] = predict(fit_boosting(features(train, version), y, settings), features(new, version))
     return out
 

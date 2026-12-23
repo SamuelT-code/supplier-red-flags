@@ -47,3 +47,26 @@ def test_former_names_in_2026_have_lost_their_legal_form(build):
                            {"tender_no": "T4", "supplier_name": "OLD SHOP PTE. LTD."}], upto=2)
     assert rows(con, "SELECT supplier_name, uen FROM links ORDER BY 1") == [
         ("HOGARTH WORLDWIDE PTE. LIMITED", "private"), ("OLD SHOP", "shop"), ("PINEBRIDGE SINGAPORE LIMITED", "public")]
+
+
+def test_a_company_that_had_closed_before_cannot_win(build):
+    then = [{"uen": "dead", "entity_name": "SAME (PTE.) LIMITED", "registration_incorporation_date": "2011-01-01",
+             "entity_status_description": "Dissolved - Compulsory Winding Up (Insolvency)"},
+            {"uen": "live", "entity_name": "SAME PTE. LTD.", "registration_incorporation_date": "1999-01-01"}]
+    con = build(then, then, [{"tender_no": "T1", "supplier_name": "SAME PTE LTD"}], upto=2)
+    assert rows(con, "SELECT uen FROM links") == [("live",)]
+
+
+def test_of_two_live_companies_the_one_spelled_the_same_wins(build):
+    then = [{"uen": "plain", "entity_name": "CLIX PTE. LTD.", "registration_incorporation_date": "2016-01-01"},
+            {"uen": "plus", "entity_name": "CLIX+ PTE. LTD.", "registration_incorporation_date": "2015-01-01"}]
+    con = build(then, then, [{"tender_no": "T1", "supplier_name": "CLIX+ PTE. LTD."}], upto=2)
+    assert rows(con, "SELECT uen, candidates FROM links") == [("plus", 2)]
+
+
+def test_what_became_of_a_company_later_does_not_decide_the_link(build):
+    then = [{"uen": "first", "entity_name": "SAME PTE. LTD.", "registration_incorporation_date": "2001-01-01"},
+            {"uen": "second", "entity_name": "SAME PTE. LTD.", "registration_incorporation_date": "2015-01-01"}]
+    now = [then[0], then[1] | {"entity_status_description": "Struck Off"}]
+    con = build(then, now, [{"tender_no": "T1", "supplier_name": "SAME PTE. LTD."}], upto=2)
+    assert rows(con, "SELECT uen FROM links") == [("second",)]

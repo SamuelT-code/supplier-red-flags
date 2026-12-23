@@ -16,7 +16,7 @@ def test_only_companies_live_in_2020_that_are_in_both_registers(build):
 
 @pytest.mark.parametrize("status, outcome", [
     ("Live Company", "live"), ("Struck Off", "closed"), ("Gazetted To Be Struck Off", "closed"),
-    ("In Liquidation - Compulsory Winding Up (Insolvency)", "forced"), ("Under Judicial Management", "forced")])
+    ("In Liquidation - Compulsory Winding Up (Insolvency)", "forced"), ("Struck Off (Early Dissolution)", "forced"), ("Under Judicial Management", "forced")])
 def test_outcome_comes_from_the_2026_status(build, status, outcome):
     c = {"uen": "1", "entity_name": "X PTE. LTD."}
     con = build([c], [c | {"entity_status_description": status}])
@@ -30,13 +30,23 @@ def test_merged_companies_are_left_out(build):
     assert con.execute("SELECT outcome, closed FROM companies").fetchone() == ("left out", None)
 
 
-def test_values_are_measured_on_the_day_of_the_2020_register(build):
+def test_values_are_measured_on_the_day_of_the_old_register(build):
     c = {"uen": "1", "entity_name": "X PTE. LTD.", "registration_incorporation_date": "2018-02-08", "account_due_date": "2020-01-09",
          "name_of_audit_firm1": "ERNST & YOUNG LLP", "former_entity_name1": "Y", "former_entity_name2": "Z", "primary_ssic_code": "46900"}
-    con = build([c], [c | {"account_due_date": "2026-12-30", "no_of_officers": "1"}])
+    latest = {"uen": "2", "entity_name": "Y PTE. LTD.", "registration_incorporation_date": "2020-02-08"}
+    con = build([c, latest], [c | {"account_due_date": "2026-12-30", "no_of_officers": "1"}, latest])
     assert con.execute("""SELECT round(age, 2), days_overdue, auditor, former_names, division, general_trading, officers,
-                                 officers_now, days_overdue_now FROM companies""").fetchone() == (
+                                 officers_now, days_overdue_now FROM companies WHERE uen = '1'""").fetchone() == (
         2.0, 30, "Big 4", 2, "46", True, 3, 1, -30)
+
+
+def test_each_old_file_is_measured_on_its_own_date(build):
+    late = {"entity_name": "LATE PTE. LTD.", "registration_incorporation_date": "2017-08-01", "account_due_date": "2019-09-30"}
+    then = [{"uen": "1", "file": "b"} | late, {"uen": "2", "file": "b", "entity_name": "LAST PTE. LTD.", "registration_incorporation_date": "2019-08-01"},
+            {"uen": "3", "file": "c"} | late, {"uen": "4", "file": "c", "entity_name": "LAST TOO PTE. LTD.", "registration_incorporation_date": "2020-02-08"}]
+    con = build(then, then)
+    assert con.execute("SELECT as_of::VARCHAR, round(age, 1), days_overdue FROM companies WHERE uen IN ('1', '3') ORDER BY uen").fetchall() == [
+        ("2019-08-01", 2.0, -60), ("2020-02-08", 2.5, 131)]
 
 
 @pytest.mark.parametrize("name, group", [("na", "none"), ("KPMG LLP", "Big 4"), ("PRICEWATERHOUSECOOPERS LLP", "Big 4"),
@@ -56,6 +66,15 @@ def test_only_live_companies_at_the_same_unit_count_as_sharing_an_address(build)
     assert dict(con.execute("SELECT uen, at_address FROM companies").fetchall()) == {"1": 2, "2": 2, "4": 1, "5": 1, "6": 1}
     ids = dict(con.execute("SELECT uen, address_id FROM companies").fetchall())
     assert ids["1"] == ids["2"] and len(set(ids.values())) == 4
+
+
+def test_companies_at_a_unit_are_counted_the_same_way_in_both_registers(build):
+    unit = {"postal_code": "048616", "level_no": "10", "unit_no": "01"}
+    then = [{"uen": "1", "entity_name": "B1"} | unit, {"uen": "2", "entity_name": "B2"} | unit, {"uen": "3", "entity_name": "ALONE"} | unit | {"unit_no": "02"},
+            {"uen": "4", "entity_name": "HOUSE"}]
+    now = [c | {"entity_status_description": "Struck Off"} if c["uen"] in "134" else c for c in then]
+    # a closed company still counts itself, otherwise the number says that it closed
+    assert dict(build(then, now).execute("SELECT uen, at_address_now FROM companies").fetchall()) == {"1": 2, "2": 1, "3": 1, "4": 1}
 
 
 def test_marks_suppliers_and_the_companies_used_for_exploring(build):

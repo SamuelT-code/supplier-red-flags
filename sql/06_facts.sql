@@ -5,13 +5,6 @@ chance AS (
   SELECT first_award, (SELECT avg((r.registered > d.first_award)::INT) FROM reg26 r WHERE r.entity_type = 'Local Company') AS share
   FROM (SELECT DISTINCT first_award FROM single) d
 ),
-officers AS (
-  SELECT
-    (SELECT avg(officers) FROM reg20 WHERE entity_type = 'Local Company' AND status = 'Live Company'
-       AND registered <= getvariable('then_date') - INTERVAL 10 YEAR) AS old_2020,
-    (SELECT avg(officers) FROM reg26 WHERE entity_type = 'Local Company' AND status = 'Live Company'
-       AND registered <= getvariable('now_date') - INTERVAL 10 YEAR) AS old_2026
-),
 lines AS (SELECT a.*, l.uen, name_key(a.supplier_name) AS key FROM awards a LEFT JOIN links l ON l.key = name_key(a.supplier_name)),
 -- what would still be found if the legal form did not count
 looser AS (SELECT key, amount FROM lines WHERE uen IS NULL AND bare_name(key) IN (SELECT bare_name(key) FROM names)),
@@ -36,7 +29,6 @@ SELECT
   (SELECT count(*) FROM single) AS single_links,
   (SELECT count(*) FROM single WHERE registered > first_award) AS impossible_links,
   (SELECT avg(share) FROM single JOIN chance USING (first_award)) AS impossible_by_chance,
-  old_2020 AS officers_over_10_years_2020,
-  old_2026 AS officers_over_10_years_2026,
-  (SELECT avg((n.status IN ('Struck Off', 'Gazetted To Be Struck Off'))::INT) FROM companies c JOIN reg26 n USING (uen) WHERE c.closed AND NOT c.explored) AS struck_off_share
-FROM officers;
+  (SELECT avg((days_overdue_now > 365)::INT) FROM companies WHERE closed AND NOT explored) AS year_late_closed,
+  (SELECT avg((days_overdue_now > 365)::INT) FROM companies WHERE NOT closed AND NOT explored) AS year_late_live,
+  (SELECT avg((n.status IN ('Struck Off', 'Gazetted To Be Struck Off'))::INT) FROM companies c JOIN reg26 n USING (uen) WHERE c.closed AND NOT c.explored) AS struck_off_share;

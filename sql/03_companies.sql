@@ -2,7 +2,7 @@
 CREATE OR REPLACE MACRO same_unit(postal_code, level_no, unit_no) AS
   CASE WHEN unit_no IS NOT NULL THEN concat_ws('|', postal_code, coalesce(level_no, ''), unit_no) END;
 
--- one row per local company that was live in February 2020: what was known then, and what became of it
+-- one row per local company that was live in the old register: what was known then, and what became of it
 CREATE OR REPLACE TABLE companies AS
 WITH units_now AS (
   SELECT same_unit(postal_code, level_no, unit_no) AS unit, count(*) AS n
@@ -26,13 +26,14 @@ SELECT
   dense_rank() OVER (ORDER BY coalesce(o.unit, o.uen)) AS address_id,
   -- 30% of the addresses are kept for testing; it depends on the address alone, not on the other rows
   md5_number_lower(coalesce(o.unit, o.uen)) % 100 < 30 AS held_out,
-  -- February 2020
-  date_diff('day', o.registered, getvariable('then_date')) / 365.25 AS age,
+  -- the old register
+  o.as_of,
+  date_diff('day', o.registered, o.as_of) / 365.25 AS age,
   o.capital,
   o.currency = 'SGD' AS in_sgd,
   o.charges,
   o.officers,
-  date_diff('day', o.accounts_due, getvariable('then_date')) AS days_overdue,
+  date_diff('day', o.accounts_due, o.as_of) AS days_overdue,
   CASE
     WHEN o.auditor IS NULL THEN 'none'
     WHEN regexp_matches(o.auditor, '^(ERNST & YOUNG|PRICEWATERHOUSE|KPMG|DELOITTE)') THEN 'Big 4'
@@ -46,7 +47,7 @@ SELECT
   -- the same columns as they stand in the 2026 register
   n.officers AS officers_now,
   date_diff('day', n.accounts_due, getvariable('now_date')) AS days_overdue_now,
-  coalesce(u.n, 0) AS at_address_now,
+  CASE WHEN n.unit_no IS NULL THEN 1 ELSE coalesce(u.n, 0) + (n.status <> 'Live Company')::INT END AS at_address_now,
   left(n.ssic, 2) AS division_now,
   n.ssic = '46900' AS general_trading_now,
   len(n.former_names) AS former_names_now,

@@ -13,7 +13,7 @@
  "single_links": 5071,
  "impossible_links": 0,
  "impossible_by_chance": 0.20504855920535875,
- "officers_over_10_years_2020": 3.9679176876033386,
- "officers_over_10_years_2026": 10.632491359407659,
+ "year_late_closed": 0.9107519992406445,
+ "year_late_live": 0.07425425469645598,
  "struck_off_share": 0.956170949906267
 }

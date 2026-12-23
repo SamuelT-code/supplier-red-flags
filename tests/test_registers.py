@@ -70,3 +70,10 @@ def test_na_is_an_empty_cell(build):
 def test_capital_adds_share_classes_and_falls_back_to_the_second_currency(build, row, capital):
     con = build([{"uen": "1", "entity_name": "X"} | row], [{"uen": "1", "entity_name": "X"}], upto=1)
     assert con.execute("SELECT capital FROM reg20").fetchone()[0] == capital
+
+
+def test_the_currency_belongs_to_the_capital_that_was_kept(build):
+    then = [{"uen": "1", "entity_name": "MOSTLY FOREIGN PTE. LTD.", "paid_up_capital1_ordinary": "1", "paid_up_capital2_currency": "USD", "paid_up_capital2_ordinary": "500000"},
+            {"uen": "2", "entity_name": "MOSTLY LOCAL PTE. LTD.", "paid_up_capital2_currency": "USD", "paid_up_capital2_ordinary": "10"}]
+    con = build(then, then, upto=1)
+    assert con.execute("SELECT capital, currency FROM reg20 ORDER BY uen").fetchall() == [(500000.0, "USD"), (50000.0, "SGD")]

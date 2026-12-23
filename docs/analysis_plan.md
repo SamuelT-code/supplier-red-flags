@@ -81,4 +81,13 @@ GeBIZ gives the supplier's name but no UEN. A name is linked when it equals the 
 
 The first comparison of suppliers counted every closing. It showed 78 closings where 512 were expected, but half of the 78 were forced, against one in fifty among all companies. So the same comparison was made for forced closings alone. It uses a second model, trained on forced closings in the same training companies. Forced closings are rare and the expected number has to be right, so smaller trees were tried and the choice was made on cross-validated log loss.
 
-The split into training and test companies was redone once. The first version depended on the order of a few duplicate rows, so rebuilding the data gave another test set. Now it depends only on the address of a company. The rules for choosing a model stayed the same.
+The split into training and test companies was redone once. The first version depended on the order of a few duplicate rows, so rebuilding the data gave another test set. Now it depends only on the address of a company. The rules for choosing a model stayed the same. The first test set had been scored twice by then, once for all closings and once more when the model for forced closings was added.
+
+A check of the finished work found four mistakes in the data. All results were computed again after fixing them:
+
+- The old register is a copy whose files are not equally old. B, C, E, G, O, Q and S end on 1 August 2019, P and W on 1 September 2019, and the rest between 6 and 8 February 2020. Everything had been measured on 8 February 2020, which called 18,158 companies overdue too early. Now each file has its own date, so "February 2020" above means the date of the file that a company is in.
+- Six suppliers were linked to another company with nearly the same name, and five of those had closed or merged before. Now a company that is live in the old register comes first, and then the one with the same spelling.
+- "Struck Off (Early Dissolution)" was counted as an ordinary closing. It ends a winding up that has too little money to continue (sections 209 to 211 of the Insolvency, Restructuring and Dissolution Act 2018), so these 91 companies now count as forced closings.
+- Some companies have capital in two currencies. The larger amount was kept, but always with the first currency.
+
+The flags and the rules did not change. The models were chosen again from cross-validation, and after that the same test companies were scored a second time. The version with the due date only was added to show which column gives the outcome away.

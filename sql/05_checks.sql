@@ -1,5 +1,5 @@
 -- 1. Rows and companies per source
-SELECT 'Register, February 2020' AS source, count(*) AS rows, count(DISTINCT uen) AS entities, max(registered) AS last_registration FROM reg20
+SELECT 'Old register' AS source, count(*) AS rows, count(DISTINCT uen) AS entities, max(registered) AS last_registration FROM reg20
 UNION ALL SELECT 'Register, November 2026', count(*), count(DISTINCT uen), max(registered) FROM reg26
 UNION ALL SELECT 'GeBIZ award lines with a supplier', count(*), count(DISTINCT supplier_name), NULL FROM awards;
 
@@ -59,7 +59,7 @@ FROM companies;
 -- 9. Dates that cannot be right
 SELECT
   count(*) FILTER (accounts_due > DATE '2023-01-01') AS accounts_due_after_2022,
-  count(*) FILTER (registered > getvariable('then_date')) AS registered_later,
+  count(*) FILTER (registered > as_of) AS registered_later,
   count(*) FILTER (registered IS NULL) AS no_registration_date
 FROM reg20 WHERE entity_type = 'Local Company' AND status = 'Live Company';
 
@@ -80,7 +80,7 @@ FROM companies;
 SELECT
   bands.label AS age,
   round((SELECT avg(officers) FROM reg20 WHERE entity_type = 'Local Company' AND status = 'Live Company'
-    AND date_diff('day', registered, getvariable('then_date')) / 365.25 BETWEEN bands.low AND bands.high), 1) AS february_2020,
+    AND date_diff('day', registered, as_of) / 365.25 BETWEEN bands.low AND bands.high), 1) AS old_register,
   round((SELECT avg(officers) FROM reg26 WHERE entity_type = 'Local Company' AND status = 'Live Company'
     AND date_diff('day', registered, getvariable('now_date')) / 365.25 BETWEEN bands.low AND bands.high), 1) AS november_2026
 FROM (VALUES (1, 'under 1 year', 0, 1), (2, '1 to 3 years', 1, 3), (3, '3 to 10 years', 3, 10), (4, 'over 10 years', 10, 500)) bands(i, label, low, high)
@@ -107,9 +107,25 @@ WINDOW w AS (ORDER BY day ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWI
 ORDER BY day;
 
 -- 15. Live local companies with an auditor on record
-SELECT 'February 2020' AS register, count(*) AS companies, count(auditor) AS with_auditor, round(100.0 * count(auditor) / count(*), 2) AS pct
+SELECT 'Old' AS register, count(*) AS companies, count(auditor) AS with_auditor, round(100.0 * count(auditor) / count(*), 2) AS pct
 FROM reg20 WHERE entity_type = 'Local Company' AND status = 'Live Company'
 UNION ALL
 SELECT 'November 2026', count(*), count(name_of_audit_firm1), round(100.0 * count(name_of_audit_firm1) / count(*), 2)
 FROM read_csv('data/raw/2026-12/*.csv', header = true, all_varchar = true, union_by_name = true, nullstr = 'na')
 WHERE entity_type_description = 'Local Company' AND entity_status_description IN ('Live', 'Live Company');
+
+-- 16. The files of the old register, by their last registration
+WITH f AS (
+  SELECT upper(regexp_extract(filename, 'acra_(\w+)', 1)) AS letter, count(*) AS n,
+         max(TRY_CAST(registration_incorporation_date AS TIMESTAMP)::DATE) AS last_registration
+  FROM read_csv('data/raw/2020-02/*.csv', header = true, all_varchar = true, union_by_name = true, nullstr = 'na', filename = true)
+  GROUP BY filename
+)
+SELECT last_registration, string_agg(letter, ' ' ORDER BY letter) AS files, sum(n)::BIGINT AS rows FROM f GROUP BY last_registration ORDER BY last_registration;
+
+-- 17. Links that cannot be right, because the company had already closed in the old register
+SELECT
+  count(*) AS links_with_one_candidate,
+  count(*) FILTER (o.status <> 'Live Company') AS impossible,
+  round(100 * (SELECT avg((status <> 'Live Company')::INT) FROM reg20 WHERE entity_type = 'Local Company'), 1) AS pct_closed_among_all
+FROM links JOIN reg20 o USING (uen) WHERE candidates = 1 AND o.entity_type = 'Local Company';
