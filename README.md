@@ -79,7 +79,7 @@ make all
 make app
 ```
 
-`make all` runs the tests and recomputes every result from the two tables in `data/`. It needs no internet and takes about two minutes. The tables hold what the analysis uses, without names or addresses for the 342,058 companies in the register sample.
+`make all` runs the tests and recomputes every result from the two tables in `data/`. It needs no internet and takes about two minutes. The tables hold what the analysis uses: the 342,058 companies of the register sample without names or addresses, and the suppliers by name.
 
 `make app` opens the app. It has the flags, a profile to fill in, and a list of the suppliers.
 
