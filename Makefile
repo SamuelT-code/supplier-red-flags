@@ -8,7 +8,7 @@ all: test flags model suppliers report
 test:
 	$(PY) -m pytest -q
 
-# 1.6 GB of raw files, only needed to rebuild the tables
+# 1.7 GB of raw files, only needed to rebuild the tables
 data:
 	$(PY) src/download.py
 

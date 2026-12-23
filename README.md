@@ -89,7 +89,7 @@ make app
 
 | Step | Command |
 | --- | --- |
-| Download the registers and awards (1.6 GB) and rebuild the two tables | `make data build` |
+| Download the registers and awards (1.7 GB) and rebuild the two tables | `make data build` |
 | Red flags, one by one | `make flags` |
 | Choose the models, then score them on the test companies | `make model` |
 | Suppliers against their expected closings | `make suppliers` |
