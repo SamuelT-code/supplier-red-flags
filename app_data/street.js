@@ -11,7 +11,11 @@ const text = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 function fill(figure, s) {
   const grid = figure.querySelector(".shops");
   if (grid.childElementCount !== s.of) grid.innerHTML = Array.from({ length: s.of }, (_, i) => (s.of === 100 ? shop : house)(i)).join("");
-  [...grid.children].forEach((el, i) => el.classList.toggle("closed", i < s.closed));
+  [...grid.children].forEach((el, i) => {
+    el.classList.toggle("closed", i < s.closed);
+    if (i < (s.found ?? 0) && !el.firstChild) el.innerHTML = FLAG;
+    el.classList.toggle("found", i < (s.found ?? 0));
+  });
   grid.className = `shops n${s.of} ${s.kind ?? ""}`;
   grid.setAttribute("aria-label", s.alt ?? `${s.closed} of ${s.of} shops have their shutters down`);
   figure.querySelector("figcaption").innerHTML = s.title
@@ -25,7 +29,7 @@ export default function ({ parentElement, data }) {
   if (!root.firstChild) {
     const streets = rows[0].streets.map(() => '<figure><figcaption></figcaption><div class="shops" role="img"></div></figure>').join("");
     root.innerHTML = `<div class="rows" role="group" aria-label="Red flags"></div>
-      <section class="detail" aria-live="polite"><h3></h3><div class="pair">${streets}</div><p></p></section>`;
+      <section class="detail" aria-live="polite"><h3></h3><p class="meaning"></p><div class="pair">${streets}</div><p class="note"></p></section>`;
   }
   root.classList.toggle("list", list);
   const detail = root.querySelector(".detail");
@@ -35,7 +39,8 @@ export default function ({ parentElement, data }) {
     root.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === at));
     detail.style.order = 2 * at + 1;
     detail.querySelector("h3").textContent = r.label ?? "";
-    detail.querySelector("p").textContent = r.note ?? "";
+    detail.querySelector(".meaning").textContent = r.meaning ?? "";
+    detail.querySelector(".note").textContent = r.note ?? "";
     detail.querySelectorAll("figure").forEach((f, i) => fill(f, r.streets[i]));
   };
 

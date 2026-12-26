@@ -10,6 +10,7 @@ st.set_page_config(page_title="Supplier red flags", page_icon=":material/storefr
 st.html(Path(__file__).parent / "app_data/style.css")
 pages = [
     st.Page("app_pages/red_flags.py", title="Red flags", default=True),
+    st.Page("app_pages/checklist.py", title="Checklists"),
     st.Page("app_pages/profile.py", title="Check a profile"),
     st.Page("app_pages/suppliers.py", title="Suppliers"),
 ]

@@ -1,4 +1,4 @@
-.wrap { --shut: #3a525d; --open: #f0b440; container-type: inline-size; color: var(--st-text-color); font-family: var(--st-font); font-size: 1rem; line-height: 1.5; }
+.wrap { --shut: #64808f; --open: #f0b440; container-type: inline-size; color: var(--st-text-color); font-family: var(--st-font); font-size: 1rem; line-height: 1.5; }
 .root.list { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 3rem; align-items: start; }
 .root.list { padding-bottom: 1.5rem; }
 .root:not(.list) .rows, h3:empty, p:empty, figcaption:empty { display: none; }
@@ -12,16 +12,17 @@ button { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; width: 1
 button[aria-pressed="true"] { background: var(--st-secondary-background-color); }
 button[aria-pressed="true"] .name { font-weight: 600; }
 button:focus-visible { outline: 2px solid var(--st-primary-color); outline-offset: -2px; }
-@media (hover: hover) { button:hover { background: #e4eff2; } button[aria-pressed="true"]:hover { background: var(--st-secondary-background-color); } }
+@media (hover: hover) { button:hover { background: #16232f; } button[aria-pressed="true"]:hover { background: var(--st-secondary-background-color); } }
 .value { font-weight: 600; font-variant-numeric: tabular-nums; }
 .track { grid-column: 1 / -1; position: relative; height: 10px; }
 .track i { position: absolute; top: 0; bottom: 0; }
 .bar { left: 0; background: var(--shut); }
 .others { width: 4px; margin: -5px 0 -5px -4px; border: 2px solid var(--st-background-color); background: var(--st-text-color); }
 button[aria-pressed="true"] .others { border-color: var(--st-secondary-background-color); }
-.range { height: 2px; margin: 4px 0; background: #74909a; }
+.range { height: 2px; margin: 4px 0; background: #9db3bf; }
 
 h3 { margin: 0 0 12px; font: 600 1.375rem/1.25 var(--st-heading-font); letter-spacing: -0.01em; }
+.meaning { margin: -6px 0 16px; color: #a9bbc6; }
 p { margin: 20px 0 0; max-width: 62ch; text-wrap: pretty; }
 .pair { display: flex; flex-wrap: wrap; gap: 24px 32px; }
 figure { flex: 1 1 0; min-width: 0; margin: 0; }
@@ -29,7 +30,7 @@ figure:has(.count) { flex-basis: 100%; }
 figcaption { margin-bottom: 12px; line-height: 1.35; }
 figcaption .title { display: block; }
 figcaption b { font: 600 1.75rem/1.2 var(--st-heading-font); }
-.flag { width: 12px; height: 14px; margin-right: 6px; vertical-align: -1px; fill: #c9371f; }
+.flag { width: 12px; height: 14px; margin-right: 6px; vertical-align: -1px; fill: #ff6a4d; }
 
 .shops { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px 0; }
 .shops.n1000 { grid-template-columns: repeat(40, 1fr); gap: 1px; }
@@ -37,7 +38,7 @@ figcaption b { font: 600 1.75rem/1.2 var(--st-heading-font); }
 .shops svg { display: block; width: 100%; }
 .wall { fill: var(--open); }
 .closed .wall { fill: var(--shut); }
-.ghost .wall { fill: none; stroke: #55707c; stroke-width: 1.2; }
+.ghost .wall { fill: none; stroke: #7b96a4; stroke-width: 1.2; }
 
 /* the picture holds three fronts, first open and then shut */
 .shops i { position: relative; aspect-ratio: 21 / 26; }
@@ -45,6 +46,15 @@ figcaption b { font: 600 1.75rem/1.2 var(--st-heading-font); }
 .shops i::after { background-position-x: calc(60% + var(--front) * 20%); clip-path: inset(0 0 100%); }
 .shops i.closed::before { visibility: hidden; }
 .shops i.closed::after { clip-path: inset(0); }
+
+/* at night the lit shops glow a little, and the shut ones stay readable on the dark ground */
+.shops:not(.n1000) i:not(.closed)::before { filter: drop-shadow(0 0 5px rgb(240 180 64 / 0.45)); }
+.shops i.closed::after { filter: brightness(1.25); }
+/* in a search, a found shop gets a flag and the missed ones step back */
+.shops.search i { opacity: 0.45; }
+.shops.search i.found { opacity: 1; }
+@media (max-width: 640px) { .shops.search { grid-template-columns: repeat(20, 1fr); gap: 8px 0; } }
+.shops i.found svg { position: absolute; z-index: 1; left: 50%; top: -22%; width: 46%; fill: #ff6a4d; }
 
 /* the shops shut one after the other, from the top down like a shutter */
 @media (prefers-reduced-motion: no-preference) {
@@ -58,6 +68,7 @@ figcaption b { font: 600 1.75rem/1.2 var(--st-heading-font); }
   .rows { display: contents; }
   .list .detail { padding: 12px 0 28px; }
   .list h3 { display: none; }
+  .list .meaning { margin-top: 0; }
   .pair { gap: 24px 16px; }
 }
 @container (max-width: 200px) {

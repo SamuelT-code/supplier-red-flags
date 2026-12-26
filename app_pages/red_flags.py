@@ -1,8 +1,8 @@
 import pandas as pd
 import streamlit as st
 
-from street import street
-from view import flag_view, headline, street_rows
+from street import night, street
+from view import closed_share, flag_view, headline, street_rows
 
 OUTCOMES = {"closed": "Any closing", "forced": "By a court or creditors"}
 GROUPS = {"all": "All companies", "suppliers": "Government suppliers"}
@@ -11,8 +11,13 @@ DARK = {("all", "closed"): "had closed by November 2026, most of them struck off
         ("suppliers", "closed"): "closed after their first award",
         ("suppliers", "forced"): "were wound up by a court or by creditors, or run by a receiver, after their first award"}
 
+everyone = flag_view("all", "closed")
 st.title("Which red flags are worth checking?")
-finding = st.container()
+with st.container(key="lead"):
+    st.markdown(f"Before signing with a supplier, buyers look for warning signs in the company register. This is what became of {everyone.total[0]:,} "
+                f"Singapore companies: seven years later, about {round(10 * closed_share(everyone))} in 10 had closed.")
+night()
+finding = st.container(key="finding")
 with st.container(horizontal=True, vertical_alignment="center", gap="small", key="ask"):
     st.markdown("Look at", width="content")
     group = st.segmented_control("Companies", list(GROUPS), default="all", required=True, format_func=GROUPS.get, key="group", label_visibility="collapsed")
@@ -25,7 +30,7 @@ shops = f"Each shop stands for one company in {view['rows'][0]['streets'][0]['of
 with finding:
     st.subheader(headline(v, outcome))
     if group == "all":
-        st.markdown(f"{v.total[0]:,} companies that were live in the old register (August 2019 to February 2020), by what it said about them then. "
+        st.markdown(f"All {v.total[0]:,} were live in the old register (August 2019 to February 2020), and are sorted by what it said about them then. "
                     f"{shops}")
     else:
         st.markdown(f"{v.n_with[0] + v.n_without[0]:,} companies that won a tender between April 2021 and March 2026. "

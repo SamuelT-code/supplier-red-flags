@@ -1,9 +1,13 @@
 import json
+import re
 
 import pandas as pd
 import pytest
 
-from view import PROFILE, flag_view, headline, in_100, moves, stands_out, street_rows
+from view import (MEANING, PROFILE, ROOT, SHORT, checklist, closed_share, directions, flag_view, headline, in_100, moves, stands_out,
+                  street_rows)
+
+RESULTS = json.loads((ROOT / "reports/test_results.json").read_text())
 
 
 def rates(**flags):
@@ -78,3 +82,29 @@ def test_supplier_flags_come_with_their_counts_and_interval():
     row = next(r for r in view["rows"] if r["label"] == "One officer")
     assert row["note"].startswith("3 of 42 suppliers with the flag closed.") and "2.5% to 19%" in row["note"]
     assert all(r["high"] <= view["top"] for r in view["rows"])
+
+
+def test_every_flag_says_what_it_means():
+    for group in ("all", "suppliers"):
+        rows = street_of(group, "closed")["rows"]
+        assert all(r["meaning"].endswith(".") for r in rows)
+    assert set(MEANING) == set(SHORT)
+
+
+def test_the_checklist_is_compared_with_chance_and_the_model():
+    c = checklist(RESULTS)
+    assert [(s["key"], s["found"]) for s in c] == [("count", 5), ("chance", 10), ("boosting", 40)]
+    assert c[0]["interval"] == "3 to 7" and c[1]["interval"] is None
+
+
+def test_flags_are_grouped_by_the_way_they_point():
+    r = directions(flag_view("all", "forced")).set_index("flag").points
+    assert set(r.index[r == "More often"]) == {"new", "overdue", "secured_debt", "renamed"}
+    assert set(r.index[r == "Less often"]) == {"low_capital", "one_officer", "no_auditor", "general_trading"}
+    assert r["shared_address"] == "No clear difference"
+
+
+def test_the_picture_has_as_many_dark_shops_as_the_results():
+    drawn = (ROOT / "art/night.py").read_text()
+    shut, all_shops = (len(re.search(rf"^{name} = \((.*?)\)", drawn, re.M).group(1).split(",")) for name in ("SHUT", "FRONTS"))
+    assert all_shops == 10 and shut == round(10 * flag_view("all", "closed").pipe(closed_share))

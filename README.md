@@ -83,9 +83,9 @@ make app
 
 `make all` runs the tests and recomputes every result from the two tables in `data/`. It needs no internet and takes about two minutes. The tables hold what the analysis uses: the 342,058 companies of the register sample without names or addresses, and the suppliers by name.
 
-`make app` opens the app. It has the flags, a profile to fill in, and a list of the suppliers.
+`make app` opens the app. It has the nine flags one by one, the test of counting them against picking at random and against the model, a profile to fill in, and a list of the suppliers.
 
-![The app, with a profile filled in](docs/app.png)
+![The first page of the app: a street of ten shophouses at night with four of them shut, and the flags below it](docs/app.png)
 
 | Step | Command |
 | --- | --- |

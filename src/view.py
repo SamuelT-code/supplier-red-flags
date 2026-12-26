@@ -18,6 +18,29 @@ SHORT = {
     "renamed": "Renamed before",
     "big_award": "Award 10+ times the capital",
 }
+# the definitions of docs/analysis_plan.md in plain words
+MEANING = {
+    "new": "Registered less than three years before.",
+    "low_capital": "The owners had paid in 1,000 or less, in the company's own currency.",
+    "overdue": "The accounts were due more than 30 days before and still not filed.",
+    "one_officer": "Fewer than two officers on record. A company needs a director and a secretary, and a sole director cannot be both.",
+    "secured_debt": "At least one registered charge, a loan secured on what the company owns.",
+    "no_auditor": "No audit firm on record.",
+    "shared_address": "At least 50 live companies were registered at the same unit.",
+    "general_trading": "Its main activity was wholesale trade without a dominant product.",
+    "renamed": "It had gone by another name before.",
+    "big_award": "Its first award was worth at least ten times its paid-up capital.",
+}
+# the words of the register, by the part of the status they appear in
+STATUS = {
+    "Struck Off": "Taken off the register, the usual end for a company that no longer trades. Gazetted to be struck off means this is about to happen.",
+    "Creditors Voluntary Winding Up": "The company stopped because it could not go on with its debts. A liquidator sells what is left for the creditors.",
+    "Compulsory Winding Up": "A court ordered the company to be wound up, often because it could not pay its debts.",
+    "Receiver": "Someone was put in charge of the company's property for a lender with a charge on it. The company can still be live.",
+    "Amalgamated": "Merged into another company, which carries on.",
+    "Converted To LLP": "Turned into a limited liability partnership.",
+    "Live Company": "Still registered and not in any of the above.",
+}
 # the median supplier in the old register
 PROFILE = {"age": 14.0, "capital": 400_000.0, "days_overdue": -183, "officers": 4, "charges": 0, "auditor": "other", "at_address": 2,
            "former_names": 0, "division": "46", "company_type": "EXEMPT PRIVATE COMPANY LIMITED BY SHARES", "in_sgd": True}
@@ -76,7 +99,7 @@ def street_rows(v, outcome):
             often = "about as often" if r["ratio_low"] < 1 < r["ratio_high"] else f"{r['ratio']:.2f} times as often"
             note = f"With age, industry and the other flags held equal, these companies {VERB[outcome]} {often}."
         rows.append({
-            "label": r["label"], "with": r["with"], "without": r["without"], "value": percent(r["with"]), "note": note,
+            "label": r["label"], "with": r["with"], "without": r["without"], "value": percent(r["with"]), "note": note, "meaning": MEANING[r["flag"]],
             **({"low": r["low_with"], "high": r["high_with"]} if suppliers else {}),
             "streets": [{"title": title, "flag": side == "with", "closed": round(of * r[side]), "of": of, "count": f"{of * r[side]:.0f}",
                          "rest": f"of {of:,} {VERB[outcome]}"} for side, title in (("with", "With the flag"), ("without", "Without it"))]})
@@ -97,3 +120,25 @@ def moves(profile, typical, score):
     p = score(rows)
     m = pd.DataFrame({"question": [QUESTIONS[k] for k in changed], "points": [100 * (p[0] - x) for x in p[1:]]})
     return m.sort_values("points", key=abs, ascending=False, ignore_index=True)
+
+
+def closed_share(v):
+    """All companies, from the shares with and without any one flag."""
+    r = v.iloc[0]
+    return (r["with"] * r.n_with + r.without * r.n_without) / (r.n_with + r.n_without)
+
+
+def checklist(results):
+    """Of 100 companies that were later wound up, how many are among the 10% that look worst."""
+    rows = []
+    for key, title in (("count", "Counting red flags"), ("chance", "Picking at random"), ("boosting", "A model on the same register")):
+        m = results["forced"]["models"].get(key)
+        rows.append({"key": key, "title": title, "found": round(100 * m["found_in_top_10"]) if m else 10,
+                     "interval": "{:.0f} to {:.0f}".format(*(100 * x for x in m["found_in_top_10_interval"])) if m else None})
+    return rows
+
+
+def directions(v):
+    """Whether a flag clearly goes with more or fewer closings once the other flags, age and industry are held equal."""
+    points = pd.Series("No clear difference", v.index).mask(v.ratio_low > 1, "More often").mask(v.ratio_high < 1, "Less often")
+    return v.assign(points=points).sort_values("ratio", ascending=False, ignore_index=True)

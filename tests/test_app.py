@@ -12,7 +12,8 @@ def text(at):
 
 
 @pytest.mark.parametrize("page, title", [(None, "Which red flags are worth checking?"), ("profile", "How risky is this profile?"),
-                                         ("suppliers", "What happened to government suppliers?")])
+                                         ("suppliers", "What happened to government suppliers?"),
+                                         ("checklist", "Do red flag checklists work?")])
 def test_every_page_opens(page, title):
     at = open_page(page)
     assert not at.exception
@@ -66,3 +67,21 @@ def test_search_finds_a_supplier_and_says_when_there_is_none():
     assert not at.exception and at.dataframe[0].value.name.str.contains("AECOM").all()
     at.text_input(key="name").set_value("zzzz no such company").run()
     assert "No supplier matches" in at.info[0].value
+
+
+def test_the_first_page_opens_with_how_many_closed():
+    assert "about 4 in 10" in text(open_page())
+
+
+def test_the_checklist_page_gives_both_sides():
+    at = open_page("checklist")
+    shown = text(at)
+    assert "finds 5 of 100" in at.subheader[0].value and "10" in at.subheader[0].value
+    assert "0.96" in shown and "0.72" in shown and "0.41" in shown
+
+
+def test_every_status_in_the_list_is_explained():
+    import pandas as pd
+    from view import STATUS
+    listed = pd.read_parquet("data/suppliers.parquet").status.unique()
+    assert not [s for s in listed if not any(k.lower() in s.lower() for k in STATUS)]

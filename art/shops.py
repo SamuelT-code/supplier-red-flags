@@ -72,30 +72,31 @@ def house(at, front, state):
             box(at - 0.875 + i * 0.25, -0.19, 2.03, 0.09, 1.0, 0.09, m["roof"], tilt=0.5)
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-scene = bpy.context.scene
-for i, state in enumerate(LOOK):
-    for front in range(3):
-        house(CELL * (3 * i + front - 2.5), front, state)
-camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
-camera.data.type, camera.data.ortho_scale = "ORTHO", 6 * CELL
-tip = math.radians(12)
-camera.location = (0, -10 * math.cos(tip), 1.3 + 10 * math.sin(tip))
-camera.rotation_euler = (math.pi / 2 - tip, 0, 0)
-sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-sun.data.energy, sun.data.angle, sun.rotation_euler = 2.6, 0.15, (math.radians(48), 0, math.radians(-32))
-for o in (camera, sun):
-    scene.collection.objects.link(o)
-scene.camera = camera
-scene.world = bpy.data.worlds.new("sky")
-scene.world.use_nodes = True
-sky = scene.world.node_tree.nodes["Background"]
-sky.inputs["Color"].default_value, sky.inputs["Strength"].default_value = (1, 1, 1, 1), 0.55
-scene.render.engine, scene.cycles.samples, scene.cycles.seed = "CYCLES", 64, 1
-scene.view_settings.view_transform = "Standard"
-scene.render.film_transparent = True
-scene.render.resolution_x, scene.render.resolution_y = 6 * 105, 130
-scene.render.image_settings.file_format, scene.render.image_settings.color_mode = "WEBP", "RGBA"
-scene.render.image_settings.quality = 88
-scene.render.filepath = str(Path(__file__).parents[1] / "app_data/shops.webp")
-bpy.ops.render.render(write_still=True)
+if __name__ == "__main__":
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    for i, state in enumerate(LOOK):
+        for front in range(3):
+            house(CELL * (3 * i + front - 2.5), front, state)
+    camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
+    camera.data.type, camera.data.ortho_scale = "ORTHO", 6 * CELL
+    tip = math.radians(12)
+    camera.location = (0, -10 * math.cos(tip), 1.3 + 10 * math.sin(tip))
+    camera.rotation_euler = (math.pi / 2 - tip, 0, 0)
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+    sun.data.energy, sun.data.angle, sun.rotation_euler = 2.6, 0.15, (math.radians(48), 0, math.radians(-32))
+    for o in (camera, sun):
+        scene.collection.objects.link(o)
+    scene.camera = camera
+    scene.world = bpy.data.worlds.new("sky")
+    scene.world.use_nodes = True
+    sky = scene.world.node_tree.nodes["Background"]
+    sky.inputs["Color"].default_value, sky.inputs["Strength"].default_value = (1, 1, 1, 1), 0.55
+    scene.render.engine, scene.cycles.samples, scene.cycles.seed = "CYCLES", 64, 1
+    scene.view_settings.view_transform = "Standard"
+    scene.render.film_transparent = True
+    scene.render.resolution_x, scene.render.resolution_y = 6 * 105, 130
+    scene.render.image_settings.file_format, scene.render.image_settings.color_mode = "WEBP", "RGBA"
+    scene.render.image_settings.quality = 88
+    scene.render.filepath = str(Path(__file__).parents[1] / "app_data/shops.webp")
+    bpy.ops.render.render(write_still=True)

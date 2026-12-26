@@ -93,7 +93,7 @@ with why:
         bars = alt.Chart(m).mark_bar(height=18, cornerRadiusEnd=0).encode(
             y=y, x=alt.X("points:Q", title="Percentage points", axis=alt.Axis(tickCount=3, labelFontSize=13)),
             color=alt.Color("side:N", title=None, legend=alt.Legend(orient="top", labelFontSize=14),
-                            scale=alt.Scale(domain=["Raises it", "Lowers it"], range=["#3a525d", "#3f9d78"])),
+                            scale=alt.Scale(domain=["Raises it", "Lowers it"], range=["#f0b440", "#6fc7a2"])),
             tooltip=[alt.Tooltip("question", title="Answer"), alt.Tooltip("text", title="Points")])
         st.altair_chart(bars.properties(height=alt.Step(34)).configure_view(stroke=None), alt=note, key="moves_chart")
         st.caption("Each bar puts one answer back to the typical supplier's and leaves the rest. The bars do not add up, because the answers interact.")

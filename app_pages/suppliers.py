@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from street import street
-from view import ROOT
+from view import ROOT, STATUS
 
 NAMES = {"closed": "Any closing", "forced": "By a court or creditors"}
 SHOWN = {"closed": ["closed", "forced"], "forced": ["forced"], "merged": ["left out"], "all": ["live", "closed", "forced", "left out"]}
@@ -62,3 +62,5 @@ else:
                "The list is longer than the comparison above, which leaves out names starting with A and companies missing from the old register. "
                "Status is from the register of 30 November 2026. "
                "The register gives no closing dates, so a contract may have ended long before.")
+with st.expander("What the statuses mean"):
+    st.markdown("\n".join(f"- **{name}**: {meaning}" for name, meaning in STATUS.items()))
