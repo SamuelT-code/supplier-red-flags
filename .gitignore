@@ -1,20 +1,40 @@
-.venv/
+.venv*/
+venv/
 __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 .DS_Store
+.idea/
+.vscode/
 *.tmp
 *.log
+*.bundle
 
 # passwords and keys
 .env
 .env.*
-.streamlit/secrets.toml
+secrets.toml
+*credentials*
+*service-account*.json
+kaggle.json
+token.txt
+.netrc
+.pypirc
 *.pem
 *.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
 
 # nothing in data/ goes along except these three files
 data/*
 !data/companies.parquet
 !data/suppliers.parquet
 !data/SOURCES.json
+# and no raw data or notes that end up somewhere else
+*.duckdb
+*.duckdb.wal
+/*.csv
+/*.parquet
+notes/
