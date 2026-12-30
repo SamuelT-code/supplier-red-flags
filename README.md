@@ -2,6 +2,8 @@
 
 Before signing with a supplier, procurement and risk teams look for warning signs in the company register: a new company, almost no paid-up capital, accounts filed late. This project checks which of those signs were followed by the company closing, by comparing an old copy of Singapore's register (August 2019 to February 2020) with the one of November 2026.
 
+**[Open the app](https://supplier-red-flags.streamlit.app/)**. It goes to sleep after 12 hours without visitors, so you may have to click once to wake it up.
+
 ![The app: a street of ten shophouses at night, four of them shut, above the clearest warning sign](docs/app.png)
 
 ## Results
