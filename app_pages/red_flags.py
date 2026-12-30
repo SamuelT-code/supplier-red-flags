@@ -46,4 +46,4 @@ with st.expander("Numbers"):
         columns["How many times as often"] = st.column_config.NumberColumn(
             format="%.2f", help="After holding the other flags, the age and the industry of the companies equal.")
     st.dataframe(show.sort_values("Closed with it", ascending=False), hide_index=True, column_config=columns, alt="Share closed with and without each flag")
-st.page_link("app_pages/profile.py", label="Check a profile of your own")
+st.page_link("app_pages/checklist.py", label="See why counting red flags finds the wrong companies")

@@ -73,6 +73,11 @@ def test_the_first_page_opens_with_how_many_closed():
     assert "about 4 in 10" in text(open_page())
 
 
+def test_each_page_leads_on_to_the_next():
+    last = {name: open_page(name).get("page_link")[-1].proto.page for name in (None, "checklist", "profile")}
+    assert last == {None: "checklist", "checklist": "profile", "profile": "suppliers"}
+
+
 def test_the_checklist_page_gives_both_sides():
     at = open_page("checklist")
     shown = text(at)

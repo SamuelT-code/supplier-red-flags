@@ -46,7 +46,7 @@ export default function ({ parentElement, data }) {
 
   if (list) {
     const pct = (x) => `${(100 * x) / top}%`;
-    const key = `<p class="key"><i class="bar"></i>With the flag<i class="others"></i>Without it<span>Worst first</span></p>`;
+    const key = `<p class="key"><i class="bar"></i>With the flag<i class="others"></i>Without it<span>Biggest rise first</span></p>`;
     root.querySelector(".rows").innerHTML = key + rows.map((r, i) => `<button type="button" style="order:${2 * i}">
       <span class="name">${text(r.label)}</span><span class="value">${text(r.value)}</span>
       <span class="track"><i class="bar" style="width:${pct(r.with)}"></i>
